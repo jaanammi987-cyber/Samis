@@ -1,0 +1,16 @@
+{
+  "name": "samis-draft-ai",
+  "version": "1.0.0",
+  "description": "SAMIS Draft AI - self-hosted Indian legal drafting platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "dotenv": "^16.4.5"
+  }
+}

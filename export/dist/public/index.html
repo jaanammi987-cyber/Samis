@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SAMIS Draft AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="claude:search" content="SAMIS Draft AI is an Indian legal drafting platform with 159 document types across 11 practice areas, gated by a UI-only sign-in (any valid-looking email plus any password), then navigated via a left sidebar: Commercial & Business Agreements, Corporate & Investment Agreements, Property & Real Estate Documents, Technology & IP Agreements, General Legal Documents & Deeds, Litigation & Court Drafting, Clause Library, Sample Draft Library, Contract Review & Analysis, My Documents (with favorite/delete and inline editing), and Settings (theme, default jurisdiction, account sign-out, clear saved data). Dark/light theme with a mint/teal accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c0d; --panel:#account; --card:#151618; --card2:#1b1c1f; --line:#2a2c2f;
+  --ink:#f2f3f3; --muted:#9aa0a6; --accent:#49e2c2; --accent-ink:#06211c;
+  --pill:#232528; --pill-ink:#cfd3d6; --danger:#e0695e; --focus:#6fb8ff;
+  color-scheme: dark;
+}
+:root[data-theme="light"]{
+  --bg:#f4f5f3; --card:#ffffff; --card2:#eef0ee; --line:#dcdfdc;
+  --ink:#16181a; --muted:#5b6166; --accent:#0e9c82; --accent-ink:#ffffff;
+  --pill:#e7e9e7; --pill-ink:#3c4246; color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3,.serif{font-family:'Source Serif 4',Georgia,serif}
+.head{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:.9rem 1rem .6rem}
+.brandrow{display:flex;align-items:center;gap:.6rem;width:100%}
+.langwrap{position:relative}
+.langmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);min-width:170px;z-index:50;overflow:hidden}
+.langmenu button{display:block;width:100%;text-align:left;padding:.55rem .85rem;background:transparent;border:none;
+  color:var(--ink);font-size:.85rem;cursor:pointer}
+.langmenu button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.langscrim{position:fixed;inset:0;z-index:45;background:transparent}
+
+.mark{width:30px;height:30px;border:1.5px solid var(--accent);border-radius:8px;display:flex;align-items:center;
+  justify-content:center;color:var(--accent);font-size:1rem;flex:none}
+.brandrow h1{font-size:1.05rem;margin:0;font-weight:700}
+.brandrow .tag{font-size:.72rem;color:var(--accent);margin-top:1px}
+.themebtn{margin-left:auto;background:var(--pill);border:1px solid var(--line);color:var(--pill-ink);
+  padding:.3rem .65rem;border-radius:999px;font-size:.75rem;cursor:pointer}
+.tabs{display:flex;gap:.4rem;overflow-x:auto;margin-top:.8rem;padding-bottom:.1rem}
+.tab{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);padding:.45rem .85rem;
+  border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+main{max-width:900px;margin:0 auto;padding:1.1rem 1rem 3rem}
+.disc{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;font-size:.78rem;
+  color:var(--muted);line-height:1.45;margin-bottom:1rem}
+.lede{color:var(--muted);font-size:.92rem;max-width:62ch;line-height:1.5;margin:.1rem 0 1rem}
+.search{width:100%;padding:.65rem .85rem;border:1px solid var(--line);border-radius:7px;background:var(--card);
+  color:var(--ink);font-size:.92rem;margin-bottom:1rem}
+.catrow{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem;margin-bottom:1rem}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:.38rem .75rem;
+  border-radius:999px;font-size:.78rem;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--card2);border-color:var(--accent);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+.card{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.95rem 1rem;
+  cursor:pointer;color:var(--ink)}
+.card:focus-visible{outline:2px solid var(--focus)}
+.card h3{font-size:.98rem;margin:0 0 .35rem;font-weight:700;display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.card h3 .ttl{flex:1 1 auto;min-width:0}
+.card h3 .cnt{flex:0 0 auto;background:var(--accent);color:var(--accent-ink);font-size:.68rem;font-weight:700;border-radius:999px;
+  padding:.15rem .5rem;white-space:nowrap}
+.card p{margin:0;font-size:.8rem;color:var(--muted);line-height:1.4}
+.k{font-size:.67rem;letter-spacing:.03em;color:var(--accent);margin-bottom:.3rem;text-transform:uppercase;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem}
+.field{margin-bottom:.9rem}
+.field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.3rem}
+.field input,.field textarea,.field select{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:6px;
+  background:var(--card2);color:var(--ink);font-size:.92rem;font-family:inherit}
+.field textarea{min-height:4.5em;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.clauses{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem;max-height:11rem;overflow-y:auto;padding:.2rem}
+.clause{display:flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;padding:.28rem .65rem;
+  font-size:.76rem;color:var(--muted);cursor:pointer}
+.clause input{margin:0}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:7px;padding:.75rem 1rem;
+  font-size:.95rem;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible{outline:2px solid var(--focus)}
+.btnw{width:100%;margin-top:1rem}
+.btn2{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:.6rem .9rem;
+  font-size:.85rem;cursor:pointer}
+.err{color:var(--danger);font-size:.8rem;margin-top:.6rem}
+.loading{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:3rem 1rem;color:var(--muted)}
+.spin{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;
+  animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.4rem 1.3rem;
+  font-family:'Times New Roman',Times,serif;line-height:1.6;white-space:pre-wrap;max-height:58vh;
+  overflow-y:auto}
+.toolbar{display:flex;gap:.55rem;margin:1rem 0;flex-wrap:wrap}
+.pillrow{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.pill{background:var(--pill);color:var(--pill-ink);font-size:.74rem;border-radius:999px;padding:.25rem .6rem;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:2.2rem 1rem;font-size:.9rem;background:var(--card);
+  border:1px solid var(--line);border-radius:10px}
+.docrow{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;background:var(--card);
+  border:1px solid var(--line);border-radius:9px;padding:.85rem .9rem;margin-bottom:.6rem;cursor:pointer}
+.docrow h3{margin:0 0 .2rem;font-size:.92rem}
+.docrow p{margin:0;font-size:.76rem;color:var(--muted)}
+.docrow .st{font-size:.68rem;border-radius:999px;padding:.15rem .5rem;background:var(--card2);color:var(--muted);
+  flex:none;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--accent);color:var(--accent-ink);padding:.6rem 1rem;border-radius:7px;font-size:.85rem;z-index:20;font-weight:600}
+details.alt{margin-top:.8rem;border-top:1px dashed var(--line);padding-top:.6rem}
+details.alt summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--accent)}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.9rem}
+@media(max-width:560px){.twocol{grid-template-columns:1fr}}
+.note h4{margin:0 0 .3rem;font-size:.8rem}
+.note p{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
+
+.shell{display:flex;align-items:flex-start;min-height:100%}
+.sidenav{width:238px;flex:none;background:var(--card);border-right:1px solid var(--line);
+  padding:1rem .7rem 1.5rem;position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}
+.sidenav .brandrow{margin-bottom:.9rem;padding:0 .3rem}
+.navsep{border-top:1px solid var(--line);margin:.6rem .3rem}
+.navitem{display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--muted);
+  padding:.52rem .7rem;border-radius:7px;font-size:.82rem;cursor:pointer;margin-bottom:.1rem;line-height:1.3}
+.navitem[aria-current="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.navitem.disabled{opacity:.45;cursor:default}
+.content{flex:1;min-width:0}
+.hamburger{display:none;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:7px;
+  width:32px;height:32px;font-size:1rem;cursor:pointer;margin-right:.5rem}
+.scrim{display:none}
+@media(max-width:760px){
+  .sidenav{position:fixed;left:0;top:0;bottom:0;z-index:30;transform:translateX(-100%);transition:transform .2s ease;
+    box-shadow:2px 0 16px rgba(0,0,0,.35);height:100%}
+  .sidenav.open{transform:translateX(0)}
+  .hamburger{display:inline-flex;align-items:center;justify-content:center}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:25}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS=[['commercial-business','Commercial & Business Agreements'],['corporate-investment','Corporate & Investment Agreements'],['property-real-estate','Property & Real Estate Documents'],['tech-ip','Technology & Intellectual Property Agreements'],['general-legal-deeds','General Legal Documents & Deeds'],['commercial-litigation','Commercial Litigation & Insolvency'],['civil-instruments','Civil Instruments & Notices'],['civil-pleadings','Civil Suits & Pleadings'],['family-consumer','Family & Consumer'],['criminal','Criminal'],['specialised-court','Writs & Specialised Courts']];
+const CATLAW={'commercial-business':'Indian Contract Act, 1872; Sale of Goods Act, 1930; sector-specific statutes as applicable.','corporate-investment':'Companies Act, 2013; Limited Liability Partnership Act, 2008; Indian Partnership Act, 1932; SEBI regulations as applicable.','property-real-estate':'Transfer of Property Act, 1882; Registration Act, 1908; Indian Stamp Act, 1899; Real Estate (Regulation and Development) Act, 2016.','tech-ip':'Information Technology Act, 2000; Copyright Act, 1957; Patents Act, 1970; Indian Contract Act, 1872.','general-legal-deeds':'Indian Contract Act, 1872; Indian Stamp Act, 1899; Indian Succession Act, 1925 (where applicable); Registration Act, 1908.','commercial-litigation':'Commercial Courts Act, 2015; Insolvency and Bankruptcy Code, 2016; Arbitration and Conciliation Act, 1996.','civil-instruments':'Indian Contract Act, 1872; Indian Stamp Act, 1899; Registration Act, 1908 (where applicable).','civil-pleadings':'Code of Civil Procedure, 1908; Limitation Act, 1963.','family-consumer':'Applicable personal law statutes; Consumer Protection Act, 2019; Protection of Women from Domestic Violence Act, 2005.','criminal':'Bharatiya Nyaya Sanhita, 2023; Bharatiya Nagarik Suraksha Sanhita, 2023; Bharatiya Sakshya Adhiniyam, 2023.','specialised-court':'Constitution of India; Contempt of Courts Act, 1971; relevant tribunal statutes.'};
+const CATMANDATORY={
+'commercial-business':'full PAN and GST registration details of both parties where either is a business; a force majeure clause naming specific triggering events rather than a vague catch-all; a dispute resolution clause specifying the seat, number of arbitrators and rules (or the specific court) rather than just "arbitration"; a clearly stated notice period for termination; and a limitation-of-liability clause with a stated cap or exclusion, not left open-ended.',
+'corporate-investment':'the company\'s full registered name, CIN and registered office address; the specific Companies Act, 2013 section(s) and board/shareholder resolution references authorising the transaction; the exact share capital structure and class of shares involved; and, where shares are allotted or transferred, a note on stamp duty payable on the share certificate or transfer instrument.',
+'tech-ip':'an unambiguous intellectual property ownership and assignment clause stating who owns pre-existing IP versus newly created IP; data protection obligations referencing the Digital Personal Data Protection Act, 2023 where personal data is processed; specific, measurable service levels (uptime percentage, response time) rather than vague "best efforts" language; and a stated liability cap for data breaches or service failures.',
+'general-legal-deeds':'an explicit statement of whether the document requires registration under the Registration Act, 1908 and/or notarisation, with the applicable stamp duty under the relevant State Stamp Act; full details of every executant\'s identity and capacity (including, for a Power of Attorney, the precise scope of powers granted); and, where witnesses are legally required, their full names and addresses.'
+};
+
+const T=[{id:'partnership-deed',cat:'corporate-investment',name:'Partnership Deed',cl:['Title and date of deed','Place of execution','Names and details of partners','Recitals and intention to carry on business','Name of the firm','Principal place of business and branches','Nature and scope of business','Commencement and duration of partnership','Capital contribution of each partner','Profit and loss sharing ratio','Drawings, salary, commission and interest','Roles, duties and responsibilities of partners','Powers and authority of partners','Bank account and operation','Books of account, accounting year and audit','Meetings and decision-making','Admission of a new partner','Retirement, resignation or expulsion of a partner','Death or insolvency of a partner','Transfer of partnership interest','Goodwill and valuation','Indemnity and liability','Confidentiality and restrictions','Dispute resolution','Dissolution and settlement of accounts','Notices','Governing law and jurisdiction','Signatures of partners','Witnesses']},{id:'llp-agreement',cat:'corporate-investment',name:'LLP Agreement',cl:['Title and date','Details of LLP and partners','Definitions and interpretation','Business activities and registered office','Initial contributions','Further contributions','Profit and loss sharing','Designated partners and responsibilities','Management and decision-making','Meetings and voting','Banking and financial records','Accounts, audit and taxation','Admission of partners','Resignation, cessation or removal','Transfer of partnership rights','Indemnity and limitation of liability','Confidentiality','Dispute resolution','Winding up','Notices and execution']},{id:'memorandum-of-association-moa',cat:'corporate-investment',name:'Memorandum of Association (MOA)',cl:['Name clause','Registered office clause','Objects clause','Liability clause','Capital clause, where applicable','Subscription clause','Subscriber details and signatures','Witness details','Statutory declarations and attachments']},{id:'articles-of-association-aoa',cat:'corporate-investment',name:'Articles of Association (AOA)',cl:['Preliminary provisions and interpretation','Share capital and variation of rights','Issue and allotment of shares','Share certificates','Calls on shares','Lien and forfeiture','Transfer and transmission of shares','Alteration of capital','General meetings','Notice and quorum','Voting and proxies','Board of directors','Powers and proceedings of the Board','Dividends and reserves','Accounts and audit','Notices','Indemnity','Winding-up provisions']},{id:'board-resolution',cat:'corporate-investment',name:'Board Resolution',cl:['Name and registered office of company','Heading and date of meeting','Place and mode of meeting','Chairperson and attendance','Quorum and confirmation of quorum','Background and purpose','Relevant statutory or constitutional authority','Resolution text','Authorised persons and delegated powers','Effective date','Certified true copy','Chairperson/director signature']},{id:'share-subscription-agreement',cat:'corporate-investment',name:'Share Subscription Agreement',cl:['Title and date','Parties and company particulars','Recitals','Definitions and interpretation','Subscription shares and price','Conditions precedent','Representations and warranties','Subscription process and payment','Allotment and closing','Use of proceeds','Investor rights','Information and inspection rights','Covenants','Indemnity and liability','Confidentiality','Termination','Dispute resolution','Notices','Schedules and signatures']},{id:'share-purchase-agreement',cat:'corporate-investment',name:'Share Purchase Agreement',cl:['Title and date','Seller, purchaser and company details','Recitals','Shares being transferred','Purchase price and payment terms','Conditions precedent','Due diligence and disclosures','Pre-completion obligations','Completion mechanics','Transfer instruments and registers','Seller representations and warranties','Purchaser representations and warranties','Indemnity','Tax matters','Confidentiality','Termination','Dispute resolution','Schedules and signatures']},{id:'shareholders-agreement',cat:'corporate-investment',name:'Shareholders\' Agreement',cl:['Title and parties','Company background and shareholding','Definitions and interpretation','Share capital and ownership','Board composition and appointment rights','Reserved matters','Management and governance','Funding obligations','Issue of further shares and dilution','Transfer restrictions','Right of first refusal/pre-emption','Tag-along and drag-along rights','Deadlock resolution','Dividend policy','Information rights','Confidentiality','Exit arrangements','Representations and warranties','Dispute resolution','Notices and execution']},{id:'joint-venture-agreement',cat:'corporate-investment',name:'Joint Venture Agreement',cl:['Title and parties','Recitals and objectives','Definitions','Joint venture structure','Capital contributions and funding','Ownership and shareholding','Business plan and scope','Management and governance','Board composition','Reserved matters','Profit and loss allocation','Banking and accounts','Intellectual property','Confidentiality','Representations and warranties','Deadlock resolution','Transfer and exit','Termination','Dispute resolution','Schedules and signatures']},{id:'intellectual-property-assignment-agreement',cat:'tech-ip',name:'Intellectual Property Assignment Agreement',cl:['Title and parties','Recitals and background','Definitions','Identification of intellectual property','Assignment and transfer of rights','Territory and duration','Consideration','Delivery of source files and records','Further assurances','Moral rights treatment as permitted by law','Representations and warranties','Indemnity','Confidentiality','Dispute resolution','Execution and schedules']},{id:'employment-agreement',cat:'commercial-business',name:'Employment Agreement',cl:['Title and date','Employer and employee details','Appointment and designation','Duties and responsibilities','Place and hours of work','Probation and confirmation','Salary and benefits','Leave and holidays','Performance review','Confidentiality','Intellectual property','Company policies and compliance','Conflict of interest','Termination and notice','Return of company property','Post-employment obligations subject to applicable law','Dispute resolution','Signatures']},{id:'consultancy-agreement',cat:'commercial-business',name:'Consultancy Agreement',cl:['Title and parties','Recitals','Definitions','Scope of consultancy services','Deliverables and milestones','Consultant obligations','Client obligations','Fees and payment schedule','Taxes and expenses','Independent contractor relationship','Confidentiality','Intellectual property ownership/licence','Representations and warranties','Indemnity and liability','Term and termination','Dispute resolution','Notices and signatures']},{id:'service-agreement',cat:'commercial-business',name:'Service Agreement',cl:['Title and parties','Background and purpose','Definitions','Scope of services','Service standards and deliverables','Responsibilities of parties','Fees and payment','Taxes and expenses','Change request procedure','Confidentiality','Data protection and security','Intellectual property','Representations and warranties','Indemnity and limitation of liability','Force majeure','Term and termination','Dispute resolution','Notices and signatures']},{id:'vendor-agreement',cat:'commercial-business',name:'Vendor Agreement',cl:['Title and parties','Recitals','Definitions','Description of goods or services','Purchase orders and forecasts','Pricing and payment','Delivery and acceptance','Quality standards and inspection','Warranties and defective goods','Compliance with laws','Confidentiality','Data and information security','Indemnity and liability','Term and termination','Dispute resolution','Schedules and signatures']},{id:'master-services-agreement',cat:'tech-ip',name:'Master Services Agreement',cl:['Title and parties','Background and purpose','Definitions','Framework and statements of work','Scope of services','Service levels and performance standards','Governance and reporting','Fees, invoicing and payment','Change control','Personnel and subcontracting','Confidentiality','Data protection and cybersecurity','Intellectual property','Warranties','Indemnity','Limitation of liability','Insurance','Force majeure','Term, termination and transition assistance','Dispute resolution','Schedules and signatures']},{id:'software-development-agreement',cat:'tech-ip',name:'Software Development Agreement',cl:['Title and parties','Project background','Definitions','Project scope and specifications','Development milestones','Project management and reporting','Client responsibilities','Developer responsibilities','Fees and payment milestones','Testing and acceptance','Change requests','Source code and intellectual property','Third-party and open-source software','Data protection and security','Maintenance and support','Warranties and defect correction','Indemnity and liability','Termination and handover','Dispute resolution','Schedules and signatures']},{id:'cloud-computing-services-agreement',cat:'tech-ip',name:'Cloud Computing Services Agreement',cl:['Title and parties','Service description and architecture','Definitions','Service availability and service levels','Customer data ownership','Data location and processing','Information security controls','Incident reporting and response','Backup and disaster recovery','Privacy and regulatory compliance','Subcontractors and subprocessors','Fees and usage charges','Audit and compliance rights','Data portability and exit assistance','Warranties and liability','Term and termination','Dispute resolution','Schedules and signatures']},{id:'manufacturing-and-supply-agreement',cat:'commercial-business',name:'Manufacturing and Supply Agreement',cl:['Title and parties','Recitals','Product specifications','Forecasts and purchase orders','Manufacturing obligations','Quality control and inspection','Raw materials and tooling','Pricing and payment','Delivery and transfer of risk','Packaging and labelling','Regulatory compliance','Defects, rejection and recall','Intellectual property','Confidentiality','Indemnity and liability','Term and termination','Dispute resolution','Schedules and signatures']},{id:'debenture-loan-financing-agreement',cat:'corporate-investment',name:'Debenture/Loan Financing Agreement',cl:['Title and parties','Facility amount and purpose','Conditions precedent','Drawdown procedure','Interest and fees','Repayment and prepayment','Security and ranking','Representations and warranties','Affirmative and negative covenants','Financial reporting','Events of default','Acceleration and enforcement','Indemnity and costs','Governing law and dispute resolution','Schedules and signatures']},{id:'escrow-agreement',cat:'commercial-business',name:'Escrow Agreement',cl:['Title and parties','Appointment of escrow agent','Escrow property or funds','Deposit obligations','Release conditions','Instructions and verification','Disputed instructions','Duties and standard of care','Fees, costs and taxes','Indemnity and liability','Termination and return of escrow property','Dispute resolution','Signatures and schedules']},{id:'franchise-agreement',cat:'commercial-business',name:'Franchise Agreement',cl:['Title and parties','Grant of franchise and territory','Brand and intellectual property licence','Business model and operating standards','Initial fee and recurring royalties','Training and support','Supply and approved vendors','Marketing and advertising','Quality control and inspections','Confidentiality','Compliance with laws','Term and renewal','Default and termination','Post-termination obligations','Dispute resolution','Schedules and signatures']},{id:'business-transfer-agreement',cat:'commercial-business',name:'Business Transfer Agreement',cl:['Title and parties','Recitals and transaction background','Business/assets being transferred','Consideration and payment adjustments','Transferred assets','Excluded assets','Assumed and excluded liabilities','Conditions precedent','Employee matters','Contracts, licences and consents','Completion and handover','Representations and warranties','Indemnity','Transition assistance','Confidentiality','Termination and dispute resolution','Schedules and signatures']},{id:'commercial-legal-notice-breach-notice',cat:'commercial-business',name:'Commercial Legal Notice / Breach Notice',cl:['Sender and recipient details','Reference to agreement or transaction','Relevant contractual provisions','Chronology of material facts','Specific breach or default','Supporting documents and calculation','Demand and cure period','Consequences of non-compliance','Reservation of rights','Mode and proof of service']},{id:'sale-deed',cat:'property-real-estate',name:'Sale Deed',cl:['Title and date of deed','Details of vendor and purchaser, including PAN','Recitals of chain of title (how the vendor acquired the property, with prior deed/registration details)','Description of property with survey/khata number, four boundaries (East, West, North, South) and total extent','Sale consideration and mode of payment (cheque/RTGS/NEFT/UTR reference)','TDS compliance under Section 194-IA of the Income Tax Act, 1961, where applicable','Receipt of consideration','Delivery of possession','Vendor\'s covenants of title and quiet enjoyment','Indemnity against defects in title','Declaration of no encumbrance, backed by Encumbrance Certificate particulars','Payment of outstanding property tax, utility dues and other charges up to the date of sale','Khata transfer and mutation of revenue records in favour of the purchaser','Registration and stamp duty compliance under the applicable State Stamp Act','Handover of original title documents (listed in a document schedule)','Schedule of Property as a separate annexure','Governing law and jurisdiction','Signatures and witnesses (minimum two, with full name and address)']},{id:'agreement-to-sell',cat:'property-real-estate',name:'Agreement to Sell',cl:['Title and date','Parties and property description','Recitals of ownership','Agreed sale price and earnest money','Payment schedule','Conditions precedent to sale','Vendor\'s representations and warranties','Timeline for execution of sale deed','Default and remedies','Risk and possession until completion','Indemnity','Dispute resolution','Signatures and witnesses']},{id:'lease-deed',cat:'property-real-estate',name:'Lease Deed',cl:['Title and date','Lessor and lessee details','Description of leased property','Lease term and commencement','Rent and escalation','Security deposit','Permitted use','Maintenance obligations','Alterations and improvements','Renewal and termination','Default and forfeiture','Handover at end of term','Dispute resolution','Registration and stamp duty','Signatures and witnesses']},{id:'rent-agreement-leave-and-license',cat:'property-real-estate',name:'Rent Agreement / Leave and License Agreement',cl:['Title and date','Licensor and licensee details','Description of premises','Licence period','Licence fee and deposit','Permitted use and restrictions','Maintenance and utilities','Lock-in period, if any','Renewal and termination','Inventory of fixtures','Default and consequences','Police verification/registration compliance','Signatures and witnesses']},{id:'gift-deed',cat:'property-real-estate',name:'Gift Deed',cl:['Title and date','Donor and donee details','Relationship between donor and donee','Description of property gifted','Declaration of voluntary gift without consideration','Acceptance by donee','Delivery of possession','Donor\'s covenant of title','Revocation clause, if agreed','Registration and stamp duty compliance','Signatures and witnesses']},{id:'mortgage-deed',cat:'property-real-estate',name:'Mortgage Deed',cl:['Title and date','Mortgagor and mortgagee details','Description of mortgaged property','Loan amount secured','Type of mortgage','Interest and repayment terms','Covenants of title and possession','Power of sale on default','Redemption of mortgage','Insurance of property','Registration and stamp duty','Signatures and witnesses']},{id:'power-of-attorney-property',cat:'property-real-estate',name:'Power of Attorney (Property)',cl:['Title and date','Principal and attorney details','Description of property','Powers granted','Specific or general authority','Duration and revocability','Ratification of acts done','Indemnity to attorney','Registration, where required','Signatures and witnesses']},{id:'relinquishment-deed',cat:'property-real-estate',name:'Relinquishment Deed',cl:['Title and date','Releasor and releasee details','Description of property and shared ownership','Recitals of joint ownership/inheritance','Consideration, if any','Relinquishment of share and rights','Covenant against future claims','Delivery of possession','Registration and stamp duty compliance','Signatures and witnesses']},{id:'non-disclosure-agreement',cat:'commercial-business',name:'Non-Disclosure Agreement (NDA)',cl:['Title and date','Parties and their capacity','Definition of Confidential Information','Purpose of disclosure','Obligations of confidentiality','Exclusions from confidential information','Permitted disclosures (advisors, law, regulators)','Return or destruction of information','Term and survival of obligations','Remedies for breach, including injunctive relief','Governing law and dispute resolution','Signatures and witnesses']},{id:'memorandum-of-understanding',cat:'commercial-business',name:'Memorandum of Understanding (MoU)',cl:['Title and date','Parties and background/recitals','Purpose and scope of understanding','Respective roles and responsibilities','Binding and non-binding provisions','Confidentiality','Term and termination','Exclusivity, if agreed','Costs and expenses','Dispute resolution','Governing law','Signatures']},{id:'non-compete-non-solicitation-agreement',cat:'commercial-business',name:'Non-Compete and Non-Solicitation Agreement',cl:['Title and date','Parties','Recitals/context (employment, sale of business, etc.)','Scope of restricted activities','Geographic area of restriction','Duration of restriction','Non-solicitation of employees and customers','Consideration for restriction','Reasonableness and severability','Remedies for breach','Governing law','Signatures']},{id:'distributorship-agreement',cat:'commercial-business',name:'Distributorship Agreement',cl:['Title and date','Parties \u2014 principal and distributor','Appointment and territory','Products covered','Exclusivity or non-exclusivity','Minimum purchase/sales targets','Pricing and payment terms','Marketing and branding obligations','Intellectual property and trademark use','Term and termination','Post-termination obligations','Indemnity and limitation of liability','Governing law and dispute resolution','Signatures']},{id:'agency-agreement',cat:'commercial-business',name:'Agency Agreement',cl:['Title and date','Parties \u2014 principal and agent','Appointment and scope of authority','Territory and exclusivity','Duties of the agent','Commission and payment terms','Reporting obligations','Term and termination','Agent\'s authority limitations','Indemnity','Governing law','Signatures']},{id:'founders-agreement',cat:'corporate-investment',name:'Founders\' Agreement',cl:['Title and date','Parties \u2014 founders','Background and business overview','Equity split and vesting schedule','Roles and responsibilities of founders','Decision-making and deadlock resolution','IP assignment to the company','Confidentiality','Non-compete among founders','Exit and buy-back provisions','Dispute resolution','Governing law','Signatures']},{id:'term-sheet',cat:'corporate-investment',name:'Term Sheet',cl:['Title and date','Parties \u2014 company and investor(s)','Investment amount and valuation (pre-money/post-money)','Type of securities (equity/CCPS/CCD)','Capitalisation table summary','Key investor rights (board seat, information, anti-dilution)','Liquidation preference','Conditions precedent to closing','Exclusivity/no-shop period','Confidentiality','Binding and non-binding provisions','Governing law']},{id:'share-transfer-deed',cat:'corporate-investment',name:'Share Transfer Deed',cl:['Title and date (Form SH-4 particulars)','Transferor and transferee details','Details of shares transferred (class, number, distinctive numbers)','Consideration for transfer','Transferor\'s covenant of title','Stamp duty compliance','Board approval and register of members update','Delivery of share certificate','Indemnity','Signatures and witnesses']},{id:'esop-scheme-document',cat:'corporate-investment',name:'Employee Stock Option Plan (ESOP) Scheme',cl:['Title and date','Objective of the scheme','Administration (committee/board)','Eligibility criteria','Grant of options and vesting schedule','Exercise price and exercise period','Cliff period','Treatment on resignation, termination or death','Treatment on exit events (IPO, acquisition)','Compliance with Companies Act, 2013 and SEBI regulations, as applicable','Amendment and termination of the scheme','Board approval']},{id:'joint-development-agreement',cat:'property-real-estate',name:'Joint Development Agreement (JDA)',cl:['Title and date','Parties \u2014 landowner and developer','Description of property','Scope of development','Sharing ratio (area/revenue sharing)','Approvals and permissions responsibility','Timeline for completion','Power of attorney for development, if granted','Quality and specifications','Default and remedies','Termination','RERA compliance','Registration and stamp duty','Signatures and witnesses']},{id:'conveyance-deed',cat:'property-real-estate',name:'Conveyance Deed',cl:['Title and date','Transferor and transferee details','Recitals of title','Description of property and schedule','Mode of conveyance and consideration','Covenants of title and quiet enjoyment','Indemnity against defects in title','Delivery of possession and documents','Registration and stamp duty compliance','Signatures and witnesses']},{id:'builder-buyer-agreement',cat:'property-real-estate',name:'Builder-Buyer Agreement',cl:['Title and date','Parties \u2014 builder/promoter and buyer/allottee','Description of unit and project (RERA registration number)','Sale consideration and payment schedule','Possession timeline','Specifications and amenities','Delayed possession compensation','Cancellation and refund terms','Maintenance and common area charges','Registration of sale deed','RERA and other statutory compliance','Dispute resolution','Signatures and witnesses']},{id:'saas-subscription-agreement',cat:'tech-ip',name:'SaaS Subscription Agreement',cl:['Title and date','Parties \u2014 provider and subscriber','Subscription plan and scope of service','Fees and payment terms','Service availability and SLA','Data ownership and processing','Security obligations','Intellectual property ownership','Term, renewal and termination','Suspension of service','Limitation of liability','Governing law and dispute resolution','Signatures']},{id:'data-processing-agreement',cat:'tech-ip',name:'Data Processing Agreement (DPA)',cl:['Title and date','Parties \u2014 data controller and data processor','Subject matter and duration of processing','Nature and purpose of processing','Categories of personal data and data subjects','Processor\'s obligations (confidentiality, security)','Sub-processing conditions','Data subject rights assistance','Data breach notification','Data retention and deletion on termination','Audit rights','Cross-border transfer compliance (DPDP Act, 2023)','Governing law','Signatures']},{id:'end-user-license-agreement',cat:'tech-ip',name:'End User License Agreement (EULA)',cl:['Title and date','Licensor and licensee (end user)','Grant of license (scope, non-exclusive/non-transferable)','Permitted and prohibited uses','Intellectual property ownership','Updates and support','Warranty disclaimer','Limitation of liability','Term and termination','Governing law','Acceptance mechanism (clickwrap)']},{id:'general-power-of-attorney',cat:'general-legal-deeds',name:'General Power of Attorney',cl:['Title and date','Principal and attorney details','Recitals of purpose','Powers granted (general authority across matters)','Specific exclusions, if any','Duration and revocability','Ratification of acts done by attorney','Indemnity to attorney','Registration, where required','Signatures and witnesses']},{id:'family-settlement-deed',cat:'general-legal-deeds',name:'Family Settlement Deed',cl:['Title and date','Parties \u2014 family members','Recitals of family relationship and disputed/joint assets','Basis of settlement (amicable family arrangement)','Description and division of properties/assets','Mutual release of claims','Consideration, if any','Delivery of possession','Indemnity against future claims','Registration and stamp duty compliance','Signatures and witnesses']},{id:'commercial-suit',cat:'commercial-litigation',name:'Commercial Suit',cl:['Court and jurisdiction','Parties and addresses','Nature of commercial dispute and specified value','Pre-institution mediation compliance or applicable exemption','Material facts and chronology','Cause of action and limitation','Jurisdiction and valuation','Reliefs and prayer','Statement of truth/verification','List of documents and prescribed forms']},{id:'commercial-money-recovery-suit',cat:'commercial-litigation',name:'Commercial Money Recovery Suit',cl:['Parties and commercial relationship','Contract, purchase order or invoice details','Goods/services supplied','Outstanding amount and calculation','Interest and contractual basis','Demand and default','Jurisdiction, valuation and limitation','Pre-institution mediation status, where applicable','Prayer for recovery, interest and costs','Documents and verification']},{id:'insolvency-cirp-application',cat:'commercial-litigation',name:'Insolvency/CIRP Application',cl:['Applicant and corporate debtor details','Nature of applicant as financial or operational creditor','Debt particulars','Date and proof of default','Limitation','Demand notice, where required','Bank records/information utility evidence','Proposed resolution professional details, if applicable','Prescribed forms and documents','Prayer']},{id:'liquidation-application-petition',cat:'commercial-litigation',name:'Liquidation Application/Petition',cl:['Corporate debtor details','CIRP history and relevant orders','Statutory grounds for liquidation','Committee of creditors decision, where applicable','Proposed/appointed liquidator details','Assets and liabilities information','Supporting records','Relief sought']},{id:'oppression-and-mismanagement-petition',cat:'commercial-litigation',name:'Oppression and Mismanagement Petition',cl:['Company and parties','Petitioner\'s shareholding and eligibility','Company background','Acts complained of','Material facts showing oppression or mismanagement','Prejudice to members/company','Statutory grounds','Interim relief','Final relief','Documents and verification']},{id:'company-appeal-petition',cat:'commercial-litigation',name:'Company Appeal/Petition',cl:['Forum and parties','Impugned order and date','Maintainability and limitation','Facts and procedural history','Questions/grounds of challenge','Interim relief','Final prayer','Certified copy and annexures']},{id:'arbitration-statement-of-claim',cat:'commercial-litigation',name:'Arbitration Statement of Claim',cl:['Parties and arbitration agreement','Appointment and jurisdiction of tribunal','Facts and chronology','Issues for determination','Contractual and legal basis of claims','Breach and causation','Claim amount and calculation','Interest and costs','Evidence and documents','Reliefs sought']},{id:'statement-of-defence',cat:'commercial-litigation',name:'Statement of Defence',cl:['Preliminary objections','Jurisdictional objections','Response to statement of claim paragraph-wise','Defence facts and chronology','Contractual and legal grounds','Denials and admissions','Set-off or counterclaim, if any','Documents and evidence','Prayer']},{id:'arbitration-counterclaim',cat:'commercial-litigation',name:'Arbitration Counterclaim',cl:['Jurisdiction and arbitration agreement','Facts supporting counterclaim','Relevant contractual obligations','Breach and causation','Quantum and calculation','Interest and costs','Evidence and documents','Reliefs sought']},{id:'application-for-appointment-of-arbitrator',cat:'commercial-litigation',name:'Application for Appointment of Arbitrator',cl:['Arbitration agreement and clause','Dispute particulars','Invocation notice and service','Failure to appoint or agree','Limitation and jurisdiction','Proposed appointment relief','Supporting documents and prayer']},{id:'interim-measures-application',cat:'commercial-litigation',name:'Interim Measures Application',cl:['Arbitration details','Subject matter of dispute','Urgency and risk','Assets/property requiring protection','Prima facie case','Balance of convenience and irreparable prejudice','Specific interim measures sought','Affidavit and supporting documents']},{id:'setting-aside-arbitral-award-petition',cat:'commercial-litigation',name:'Setting Aside Arbitral Award Petition',cl:['Award details and date of receipt','Applicable statutory provision','Limitation','Grounds within statutory scope','Relevant record references','Relief to set aside award','Interim stay request, if required','Annexures and verification']},{id:'execution-of-arbitral-award',cat:'commercial-litigation',name:'Execution of Arbitral Award',cl:['Award and tribunal details','Enforceability particulars','Parties and addresses','Amount due and interest calculation','Payments or adjustments','Assets and mode of execution','Jurisdiction and prayer']},{id:'mediation-settlement-agreement',cat:'commercial-litigation',name:'Mediation Settlement Agreement',cl:['Parties and dispute background','Authority and voluntary consent','Agreed settlement obligations','Payment/performance schedule','Release and discharge','Default consequences','Confidentiality','Enforcement and dispute handling','Signatures and witnesses']},{id:'written-submissions-in-commercial-dispute',cat:'commercial-litigation',name:'Written Submissions in Commercial Dispute',cl:['Issues for determination','Brief facts and chronology','Contractual provisions','Evidence and exhibit references','Submissions issue-wise','Statutory provisions','Verified judicial authorities','Reliefs sought']},{id:'loan-agreement',cat:'civil-instruments',name:'Loan Agreement',cl:['Title and date','Lender and borrower details','Loan amount and purpose','Disbursement terms','Interest and charges','Repayment schedule','Security and guarantees','Representations and warranties','Covenants','Events of default','Acceleration and recovery','Prepayment','Notices and dispute resolution','Schedules and signatures']},{id:'personal-guarantee',cat:'general-legal-deeds',name:'Personal Guarantee',cl:['Title and parties','Principal debt/obligation','Guarantee undertaking','Scope and limit of liability','Continuing guarantee','Demand and payment obligations','Representations','Indemnity','Variation and discharge','Governing law and execution']},{id:'settlement-agreement',cat:'general-legal-deeds',name:'Settlement Agreement',cl:['Title and parties','Background and dispute particulars','Settlement amount or obligations','Payment/performance schedule','Full and final settlement scope','Release and discharge','No admission clause, if agreed','Confidentiality','Default consequences','Withdrawal/consent terms','Dispute resolution','Signatures and witnesses']},{id:'deed-of-indemnity',cat:'general-legal-deeds',name:'Deed of Indemnity',cl:['Title and parties','Background and transaction','Indemnified matters','Scope of losses','Claim notification','Defence and settlement of claims','Mitigation','Limitations and exclusions','Payment procedure','Duration and survival','Dispute resolution','Execution']},{id:'notice-of-termination',cat:'civil-instruments',name:'Notice of Termination',cl:['Sender and recipient','Agreement reference','Relevant background','Contractual/statutory grounds','Specific breach particulars','Cure period, if applicable','Effective termination date','Handover and payment obligations','Reservation of rights','Service details']},{id:'amendment-supplemental-deed',cat:'general-legal-deeds',name:'Amendment/Supplemental Deed',cl:['Original agreement details','Parties','Recitals and purpose','Clauses amended','Substituted/additional wording','Unchanged provisions','Effective date','Order of precedence','Governing law','Signatures and witnesses']},{id:'affidavit',cat:'general-legal-deeds',name:'Affidavit',cl:['Court/authority and case details','Deponent identity and capacity','Numbered factual statements','Source of information for statements not within personal knowledge','Documents relied upon','Verification','Solemn affirmation','Attestation']},{id:'civil-legal-notice',cat:'civil-instruments',name:'Civil Legal Notice',cl:['Sender and authorised representative','Addressee','Relationship and background','Material facts and chronology','Contractual/statutory basis','Breach or cause of action','Demand and relief','Time for compliance','Consequences of non-compliance','Reservation of rights','Date and service details']},{id:'will',cat:'general-legal-deeds',name:'Will',cl:['Title and testator details','Declaration of testamentary capacity','Revocation of earlier wills','Family particulars','Assets and liabilities','Specific bequests','Residuary estate','Executor appointment','Guardianship directions, if appropriate','Attestation by witnesses','Execution']},{id:'rent-deposit-recovery-notice',cat:'civil-instruments',name:'Rent/Deposit Recovery Notice',cl:['Landlord/tenant or licensor/licensee details','Premises particulars','Agreement and occupancy period','Rent/deposit details','Outstanding amount calculation','Default and prior demands','Payment deadline','Consequences','Service details']},{id:'plaint-civil-suit',cat:'civil-pleadings',name:'Plaint (Civil Suit)',cl:['Court and cause title','Plaintiff and defendant particulars','Jurisdiction','Material facts and chronology','Cause of action and date','Limitation','Valuation and court fee','Reliefs/prayer','Interim relief, if any','Verification','List of documents and annexures']},{id:'written-statement',cat:'civil-pleadings',name:'Written Statement',cl:['Cause title and case particulars','Preliminary objections','Para-wise admissions and denials','Additional facts','Specific response to each relief','Set-off/counterclaim, if applicable','Jurisdiction and limitation pleas','Prayer','Verification and affidavit']},{id:'replication-rejoinder',cat:'civil-pleadings',name:'Replication/Rejoinder',cl:['Cause title','Preliminary response','Para-wise reply to new pleas','Clarification of pleadings','Response to documents','Prayer','Verification']},{id:'counterclaim',cat:'civil-pleadings',name:'Counterclaim',cl:['Court and parties','Jurisdiction and maintainability','Facts supporting counterclaim','Cause of action','Limitation','Valuation and court fee','Reliefs sought','Documents','Verification']},{id:'temporary-injunction-application',cat:'civil-pleadings',name:'Temporary Injunction Application',cl:['Underlying suit details','Facts requiring urgent protection','Prima facie case','Balance of convenience','Irreparable injury','Urgency and delay explanation','Specific interim prayer','Supporting affidavit and documents']},{id:'permanent-injunction-suit',cat:'civil-pleadings',name:'Permanent Injunction Suit',cl:['Parties and legal rights','Facts of interference or threat','Cause of action','Jurisdiction and limitation','Property details, if relevant','Permanent and consequential relief','Verification and documents']},{id:'specific-performance-suit',cat:'civil-pleadings',name:'Specific Performance Suit',cl:['Agreement particulars','Contractual obligations','Plaintiff\'s readiness and willingness','Breach/refusal by defendant','Cause of action and limitation','Jurisdiction and valuation','Specific performance prayer','Alternative relief, if claimed','Interim protection and documents']},{id:'money-recovery-suit',cat:'civil-pleadings',name:'Money Recovery Suit',cl:['Parties and transaction','Debt/contract particulars','Invoices, ledger or acknowledgment','Amount due and calculation','Interest basis','Demand and default','Jurisdiction and limitation','Valuation and court fee','Recovery prayer and documents']},{id:'summary-suit',cat:'civil-pleadings',name:'Summary Suit',cl:['Order XXXVII applicability','Written contract/instrument relied on','Liquidated claim particulars','Amount and interest calculation','Jurisdiction and limitation','Relief sought','Supporting documents']},{id:'declaration-suit',cat:'civil-pleadings',name:'Declaration Suit',cl:['Legal character or right claimed','Facts giving rise to dispute','Denial or threat to right','Necessary parties','Jurisdiction and limitation','Declaration sought','Consequential relief, if required']},{id:'cancellation-of-instrument-suit',cat:'civil-pleadings',name:'Cancellation of Instrument Suit',cl:['Instrument particulars','Execution and circumstances','Grounds for void/voidable status','Effect on plaintiff\'s rights','Cause of action and limitation','Valuation and court fee','Cancellation and consequential relief']},{id:'partition-suit',cat:'civil-pleadings',name:'Partition Suit',cl:['Parties and family/co-ownership particulars','Source of title','Property description','Shares claimed','Prior partition details','Accounts/mesne profits, if claimed','Preliminary and final decree relief','Documents and verification']},{id:'possession-eviction-suit',cat:'civil-pleadings',name:'Possession/Eviction Suit',cl:['Parties and relationship','Title/landlord-tenant basis','Property description','Right to possession','Termination/default grounds','Cause of action and limitation','Possession and ancillary relief']},{id:'damages-mesne-profits-claim',cat:'civil-pleadings',name:'Damages/Mesne Profits Claim',cl:['Wrongful act or occupation','Loss suffered','Causal connection','Basis and calculation','Evidence and mitigation','Interest and costs','Prayer']},{id:'rent-recovery-suit',cat:'civil-pleadings',name:'Rent Recovery Suit',cl:['Tenancy particulars','Rent due periods','Payment history','Default particulars','Amount and interest calculation','Jurisdiction and limitation','Recovery prayer']},{id:'appointment-of-commissioner-application',cat:'civil-pleadings',name:'Appointment of Commissioner Application',cl:['Proceeding details','Purpose of commission','Need for local investigation/measurement','Proposed scope and instructions','Relevant issues','Prayer']},{id:'amendment-of-pleadings-application',cat:'civil-pleadings',name:'Amendment of Pleadings Application',cl:['Existing pleading and procedural stage','Proposed amendments','Necessity and due diligence','Effect on issues and limitation','Prejudice considerations','Amended and marked copies','Prayer and affidavit']},{id:'rejection-of-plaint-application',cat:'civil-pleadings',name:'Rejection of Plaint Application',cl:['Applicable legal provision','Pleading statements relied upon','Grounds apparent from plaint','Limitation/jurisdiction/statutory bar, as applicable','Supporting record','Prayer']},{id:'execution-petition',cat:'civil-pleadings',name:'Execution Petition',cl:['Decree/order particulars','Court and parties','Amount/property to be executed','Payments and adjustments','Mode of execution','Execution jurisdiction','Prayer']},{id:'delay-condonation-application',cat:'civil-pleadings',name:'Delay Condonation Application',cl:['Impugned order and limitation period','Delay calculation','Chronology explaining delay','Sufficient cause and evidence','Promptness after cause ceased','Prayer and affidavit']},{id:'restoration-application',cat:'civil-pleadings',name:'Restoration Application',cl:['Dismissal/order details','Date and reason for absence/default','Explanation and supporting facts','Steps taken after knowledge','Merits in brief','Prayer and affidavit']},{id:'set-aside-ex-parte-decree-application',cat:'civil-pleadings',name:'Set Aside Ex Parte Decree Application',cl:['Decree date and knowledge','Service particulars','Reason for non-appearance','Supporting evidence','Limitation','Defence in brief','Prayer and affidavit']},{id:'stay-application',cat:'civil-pleadings',name:'Stay Application',cl:['Order challenged','Appeal/proceeding details','Prima facie grounds','Balance of convenience','Irreparable harm','Undertaking/security, if required','Specific stay prayer']},{id:'production-of-documents-application',cat:'civil-pleadings',name:'Production of Documents Application',cl:['Documents sought','Relevance and materiality','Custody/possession details','Prior request or steps','Prayer']},{id:'additional-evidence-application',cat:'civil-pleadings',name:'Additional Evidence Application',cl:['Proceeding stage','Evidence proposed','Relevance and necessity','Reason for earlier non-production','Due diligence','Prejudice considerations','Prayer']},{id:'impleadment-application',cat:'civil-pleadings',name:'Impleadment Application',cl:['Proposed party particulars','Interest in subject matter','Necessary/proper party grounds','Effect on issues','Prayer and amended cause title']},{id:'substitution-of-legal-representatives',cat:'civil-pleadings',name:'Substitution of Legal Representatives',cl:['Death and date particulars','Deceased party details','Legal representative particulars','Limitation and abatement status','Supporting proof','Condonation/set-aside abatement relief, if required','Prayer']},{id:'withdrawal-compromise-application',cat:'civil-pleadings',name:'Withdrawal/Compromise Application',cl:['Proceeding details','Settlement/withdrawal terms','Voluntary consent and authority','Effect on claims','Costs and order sought','Signatures and verification']},{id:'inspection-application',cat:'civil-pleadings',name:'Inspection Application',cl:['Record/documents sought','Relevance','Custody and availability','Proposed inspection arrangements','Copying requirements','Prayer']},{id:'supporting-evidence-affidavit',cat:'civil-pleadings',name:'Supporting/Evidence Affidavit',cl:['Deponent details','Personal knowledge and information source','Numbered evidence paragraphs','Exhibit identification','Verification','Attestation']},{id:'admission-and-denial-of-documents',cat:'civil-pleadings',name:'Admission and Denial of Documents',cl:['Document identification','Admission/denial status','Specific grounds for denial','Authorship/signature/execution response','Verification']},{id:'list-of-witnesses-and-documents',cat:'civil-pleadings',name:'List of Witnesses and Documents',cl:['Witness names and addresses','Subject of proposed testimony','Document number and description','Original/copy and custodian details','Relevance']},{id:'vakalatnama',cat:'civil-pleadings',name:'Vakalatnama',cl:['Court and case details','Client particulars','Advocate particulars','Authority granted','Scope of representation','Client signature/thumb impression','Advocate acceptance and signature']},{id:'memo-of-appearance',cat:'civil-pleadings',name:'Memo of Appearance',cl:['Court and case details','Party represented','Advocate particulars','Appearance/authorisation statement','Date and signature']},{id:'written-arguments',cat:'civil-pleadings',name:'Written Arguments',cl:['Issues for determination','Brief facts','Applicable statutory provisions','Evidence references','Submissions issue-wise','Verified authorities','Relief sought']},{id:'synopsis-and-list-of-dates',cat:'civil-pleadings',name:'Synopsis and List of Dates',cl:['Brief case overview','Questions/issues','Chronological dates','Event descriptions','Record references','Reliefs sought']},{id:'divorce-petition',cat:'family-consumer',name:'Divorce Petition',cl:['Court and parties','Marriage particulars','Jurisdiction','Applicable statutory ground','Material facts and chronology','Children and maintenance particulars','Reliefs sought','Interim applications','Verification and documents']},{id:'mutual-consent-divorce-petition',cat:'family-consumer',name:'Mutual Consent Divorce Petition',cl:['Court and parties','Marriage and separation details','Joint consent statements','Settlement terms','Child custody and access','Maintenance and property settlement','First motion requirements','Second motion requirements','Affidavits and documents']},{id:'restitution-of-conjugal-rights-petition',cat:'family-consumer',name:'Restitution of Conjugal Rights Petition',cl:['Marriage particulars','Jurisdiction','Withdrawal from society','Absence of reasonable excuse as pleaded','Relevant facts','Relief and verification']},{id:'judicial-separation-petition',cat:'family-consumer',name:'Judicial Separation Petition',cl:['Marriage particulars','Applicable statutory grounds','Material facts','Jurisdiction','Relief sought','Documents and verification']},{id:'maintenance-petition',cat:'family-consumer',name:'Maintenance Petition',cl:['Relationship and status','Applicant\'s needs and means','Respondent\'s means','Neglect/refusal particulars','Income and asset disclosure','Interim and final maintenance prayer']},{id:'domestic-violence-application',cat:'family-consumer',name:'Domestic Violence Application',cl:['Applicant and respondent particulars','Relationship and shared household','Incident chronology','Acts alleged and supporting particulars','Reliefs under applicable statute','Protection/residence/monetary/custody/compensation prayer','Affidavit and documents']},{id:'child-custody-guardianship-petition',cat:'family-consumer',name:'Child Custody/Guardianship Petition',cl:['Child particulars','Parents/guardians','Existing custody arrangement','Child welfare and best-interest facts','Education, health and contact arrangements','Relief and documents']},{id:'permanent-alimony-application',cat:'family-consumer',name:'Permanent Alimony Application',cl:['Marriage and proceeding details','Income and assets of parties','Needs and standard of living','Dependants and liabilities','Financial disclosure','Relief sought']},{id:'consumer-complaint',cat:'family-consumer',name:'Consumer Complaint',cl:['Consumer and opposite party details','Goods/services and consideration','Defect/deficiency/unfair trade practice','Facts and cause of action','Limitation','Jurisdiction and value','Reliefs and compensation','Documents and verification']},{id:'consumer-complaint-reply',cat:'family-consumer',name:'Consumer Complaint Reply',cl:['Preliminary objections','Para-wise response','Factual defence','Legal defence','Documents relied upon','Prayer and verification']},{id:'cybercrime-complaint',cat:'family-consumer',name:'Cybercrime Complaint',cl:['Complainant details','Incident chronology','Digital platform/account details','Transaction identifiers and loss','Digital evidence and preservation','Bank/platform complaint references','Relief and investigation request']},{id:'fraudulent-digital-transaction-refund-claim',cat:'family-consumer',name:'Fraudulent Digital Transaction Refund Claim',cl:['Transaction details','Date/time and amount','Bank/payment provider details','Chronology','Complaint/reference numbers','Evidence and communications','Refund and escalation relief']},{id:'police-complaint',cat:'criminal',name:'Police Complaint',cl:['Police station/authority','Complainant identity and contact','Accused/suspect details, if known','Chronological facts','Specific acts and dates','Witnesses and available evidence','Offences disclosed, subject to legal verification','Request for action and acknowledgement','List of enclosures']},{id:'criminal-complaint-before-magistrate',cat:'criminal',name:'Criminal Complaint before Magistrate',cl:['Court and parties','Jurisdiction','Facts alleged to constitute offence','Complainant and witness particulars','Prior police approach, where relevant','Supporting documents','Verification/affidavit as required','Prayer under applicable BNSS procedure']},{id:'information-for-registration-of-fir',cat:'criminal',name:'Information for Registration of FIR',cl:['Informant details','Occurrence date/time/place','Persons involved, if known','Chronological account','Facts indicating cognizable offence','Witnesses and evidence','Request for registration and investigation','Acknowledgement/service details']},{id:'anticipatory-bail-application',cat:'criminal',name:'Anticipatory Bail Application',cl:['Court and applicant details','FIR/complaint particulars','Apprehension of arrest','Prosecution allegations','Applicant\'s role and version','Grounds for pre-arrest bail','Cooperation undertaking','Undertaking against tampering or absconding','Prayer and affidavit']},{id:'regular-bail-application',cat:'criminal',name:'Regular Bail Application',cl:['Court and case details','FIR number and police station','Arrest and custody dates','Offences invoked','Prosecution case summary','Applicant\'s alleged role','Investigation/trial stage','Bail grounds','Conditions undertaking','Prayer and documents']},{id:'default-statutory-bail-application',cat:'criminal',name:'Default/Statutory Bail Application',cl:['Arrest and remand dates','Applicable investigation period','Final report/charge-sheet filing status','Expiry calculation','Statutory entitlement grounds','Readiness to furnish bond','Prayer and supporting record']},{id:'bail-cancellation-application',cat:'criminal',name:'Bail Cancellation Application',cl:['Bail order and conditions','Specific alleged breach or misuse','Subsequent conduct and dates','Evidence supporting allegations','Risk to witnesses/investigation/trial','Applicable legal grounds','Prayer']},{id:'discharge-application',cat:'criminal',name:'Discharge Application',cl:['Court and case details','Charge-sheet and relied-upon material','Applicable discharge provision','Relevant legal ingredients','Why material does not make out charge','Record references','Prayer']},{id:'criminal-revision-petition',cat:'criminal',name:'Criminal Revision Petition',cl:['Court and parties','Impugned order','Maintainability and limitation','Brief facts and procedural history','Errors of law/jurisdiction/procedure','Grounds','Interim relief','Prayer and annexures']},{id:'criminal-appeal',cat:'criminal',name:'Criminal Appeal',cl:['Appellate court and parties','Judgment/order challenged','Limitation and maintainability','Facts and procedural history','Grounds of appeal','Challenge to findings or sentence','Interim relief, if sought','Prayer and annexures']},{id:'suspension-of-sentence-application',cat:'criminal',name:'Suspension of Sentence Application',cl:['Conviction and sentence particulars','Appeal details','Custody period','Grounds for suspension','Relevant circumstances','Undertaking and proposed conditions','Prayer']},{id:'petition-to-quash-fir-criminal-proceedings',cat:'criminal',name:'Petition to Quash FIR/Criminal Proceedings',cl:['High Court jurisdiction','FIR/complaint and proceeding particulars','Facts and chronology','Grounds under applicable law','Analysis of alleged offence ingredients','Settlement facts, where legally relevant','Interim relief','Final prayer and annexures']},{id:'protest-petition',cat:'criminal',name:'Protest Petition',cl:['Final report details','Police conclusion challenged','Informant\'s version','Investigation gaps','Material/evidence overlooked','Further investigation or cognizance relief','Affidavit and annexures']},{id:'further-investigation-application',cat:'criminal',name:'Further Investigation Application',cl:['Case and investigation particulars','Specific gaps or new material','Reasons further investigation is necessary','Supporting record','Applicable BNSS provision','Prayer']},{id:'police-protection-application',cat:'criminal',name:'Police Protection Application',cl:['Applicant details','Specific threats and incidents','Persons complained against, if known','Prior representations/complaints','Risk and supporting material','Protection relief sought']},{id:'return-of-seized-property-application',cat:'criminal',name:'Return of Seized Property Application',cl:['Case and seizure particulars','Property description and identification','Ownership/entitlement evidence','Need for interim custody','Undertaking to preserve/produce property','Inventory and photographs, if available','Prayer']},{id:'cheque-dishonour-complaint',cat:'criminal',name:'Cheque Dishonour Complaint',cl:['Complainant and accused particulars','Cheque number/date/amount','Presentation and dishonour details','Statutory demand notice','Service and waiting period','Legally enforceable debt/liability','Cause of action and limitation','Jurisdiction','Prayer and documents']},{id:'criminal-defamation-complaint',cat:'criminal',name:'Criminal Defamation Complaint',cl:['Complainant and accused details','Exact alleged imputation','Publication and identification','Meaning and alleged harm','Applicable ingredients and exceptions','Witnesses and documents','Jurisdiction and limitation','Prayer']},{id:'writ-petition-under-article-226-32',cat:'specialised-court',name:'Writ Petition under Article 226/32',cl:['Constitutional jurisdiction','Petitioner/respondent particulars','Facts and chronology','Right allegedly affected','Alternative remedy position','Grounds','Interim relief','Final prayer','Affidavit and annexures']},{id:'habeas-corpus-petition',cat:'specialised-court',name:'Habeas Corpus Petition',cl:['Person allegedly detained','Detaining authority/person','Date and circumstances of detention','Facts and legal grounds','Production and release relief','Urgency','Affidavit and documents']},{id:'mandamus-petition',cat:'specialised-court',name:'Mandamus Petition',cl:['Public authority','Public/statutory duty','Petitioner\'s legal right','Representation/demand','Failure or refusal to act','Grounds and relief']},{id:'certiorari-prohibition-petition',cat:'specialised-court',name:'Certiorari/Prohibition Petition',cl:['Impugned proceeding/order','Authority concerned','Jurisdictional or legal error','Procedural unfairness','Grounds','Relief sought']},{id:'quo-warranto-petition',cat:'specialised-court',name:'Quo Warranto Petition',cl:['Public office particulars','Person holding office','Legal qualifications and appointment requirements','Alleged lack of authority','Grounds','Prayer']},{id:'contempt-petition',cat:'specialised-court',name:'Contempt Petition',cl:['Court order and case details','Knowledge/service of order','Specific alleged disobedience','Chronology and evidence','Grounds','Relief sought']},{id:'review-petition',cat:'specialised-court',name:'Review Petition',cl:['Order challenged','Review jurisdiction and limitation','Grounds within review scope','Error apparent/new matter, where applicable','Supporting record','Prayer']},{id:'curative-petition',cat:'specialised-court',name:'Curative Petition',cl:['Judgment and review history','Review dismissal details','Maintainability requirements','Recognised curative grounds','Required certifications and affidavits','Prayer']},{id:'special-leave-petition',cat:'specialised-court',name:'Special Leave Petition',cl:['Impugned judgment/order','Questions of law','Facts and dates','Grounds','Limitation','Interim relief','Prayer and annexures']},{id:'transfer-petition',cat:'specialised-court',name:'Transfer Petition',cl:['Proceedings sought to be transferred','Court and case numbers','Parties','Grounds for transfer','Convenience and interests of justice','Prayer']},{id:'public-interest-litigation',cat:'specialised-court',name:'Public Interest Litigation',cl:['Petitioner credentials','Public injury and affected group','Facts and research','Representations made','Disclosure of private interest','Grounds','Reliefs and safeguards']},{id:'election-petition',cat:'specialised-court',name:'Election Petition',cl:['Election and returned candidate particulars','Maintainability and limitation','Material facts and particulars','Statutory grounds','Relief sought','Verification and required documents']},{id:'environmental-petition',cat:'specialised-court',name:'Environmental Petition',cl:['Affected environment/community','Project/activity particulars','Applicable legal duties','Facts and evidence','Expert material','Regulatory representations','Interim and final relief']},{id:'rti-first-second-appeal',cat:'specialised-court',name:'RTI First/Second Appeal',cl:['Applicant and public authority','RTI request particulars','Response or deemed refusal','Grounds of appeal','Limitation','Relief and supporting records']},{id:'human-rights-commission-complaint',cat:'specialised-court',name:'Human Rights Commission Complaint',cl:['Complainant/victim particulars','Authority/person complained against','Incident chronology','Rights allegedly affected','Prior remedies','Evidence','Relief sought']},{id:'labour-court-claim-industrial-dispute-statement',cat:'specialised-court',name:'Labour Court Claim/Industrial Dispute Statement',cl:['Workman/employee and employer particulars','Establishment details','Service history','Dispute and chronology','Applicable law/standing orders','Relief sought','Documents and verification']},{id:'wrongful-termination-reinstatement-claim',cat:'specialised-court',name:'Wrongful Termination/Reinstatement Claim',cl:['Appointment and service particulars','Termination order/date','Grounds of challenge','Procedural/statutory violations','Wages and loss','Relief sought under applicable law']},{id:'gratuity-claim',cat:'specialised-court',name:'Gratuity Claim',cl:['Employment and service period','Wage particulars','Eligibility and calculation','Application/payment history','Employer response','Relief and records']},{id:'employee-compensation-claim',cat:'specialised-court',name:'Employee Compensation Claim',cl:['Employment and accident particulars','Injury/death details','Employment connection','Age and wage details','Compensation calculation','Medical/death records','Prayer']},{id:'defamation-civil-suit',cat:'specialised-court',name:'Defamation Civil Suit',cl:['Words and publication','Identification and meaning','Falsity and alleged harm','Applicable defences','Damages/injunction','Jurisdiction and limitation','Evidence and prayer']}];
+const TABS=[['home','Home'],['draft','AI Legal Drafting'],['clauses','Clause Library'],['review','Contract Review'],['docs','My Documents']];
+const HOMECATS=['commercial-business','corporate-investment','property-real-estate','tech-ip','general-legal-deeds'];
+const CATDESC={'commercial-business':'Vendor, service, franchise and other trade and business contracts.','corporate-investment':'Partnership, LLP, shareholder, share purchase and governance instruments.','property-real-estate':'Sale, lease, gift, mortgage and other immovable property instruments.','tech-ip':'Software, cloud, IP assignment and technology services agreements.','general-legal-deeds':'Affidavits, wills, indemnity deeds and other general legal instruments.'};
+const POPULAR=['sale-deed','shareholders-agreement','employment-agreement','software-development-agreement','lease-deed','partnership-deed'];
+const LITCATS=['commercial-litigation','civil-instruments','civil-pleadings','family-consumer','criminal','specialised-court'];
+const I18N={"home": {"te": "హోమ్", "hi": "होम", "kn": "ಮುಖಪುಟ", "ta": "முகப்பு", "ur": "ہوم"}, "search": {"te": "డ్రాఫ్టులను వెతకండి", "hi": "ड्राफ्ट खोजें", "kn": "ಕರಡುಗಳನ್ನು ಹುಡುಕಿ", "ta": "வரைவுகளைத் தேடு", "ur": "ڈرافٹس تلاش کریں"}, "draft": {"te": "AI న్యాయ ముసాయిదా", "hi": "AI कानूनी प्रारूपण", "kn": "AI ಕಾನೂನು ಕರಡು ರಚನೆ", "ta": "AI சட்ட வரைவு", "ur": "اے آئی قانونی مسودہ سازی"}, "cat-commercial-business": {"te": "వాణిజ్య మరియు వ్యాపార ఒప్పందాలు", "hi": "वाणिज्यिक और व्यावसायिक अनुबंध", "kn": "ವಾಣಿಜ್ಯ ಮತ್ತು ವ್ಯಾಪಾರ ಒಪ್ಪಂದಗಳು", "ta": "வணிக ஒப்பந்தங்கள்", "ur": "تجارتی و کاروباری معاہدے"}, "cat-corporate-investment": {"te": "కార్పొరేట్ మరియు పెట్టుబడి ఒప్పందాలు", "hi": "कॉर्पोरेट और निवेश अनुबंध", "kn": "ಕಾರ್ಪೊರೇಟ್ ಮತ್ತು ಹೂಡಿಕೆ ಒಪ್ಪಂದಗಳು", "ta": "பெருநிறுவன மற்றும் முதலீட்டு ஒப்பந்தங்கள்", "ur": "کارپوریٹ و سرمایہ کاری معاہدے"}, "cat-property-real-estate": {"te": "ఆస్తి మరియు స్థిరాస్తి పత్రాలు", "hi": "संपत्ति और अचल संपत्ति दस्तावेज़", "kn": "ಆಸ್ತಿ ಮತ್ತು ರಿಯಲ್ ಎಸ್ಟೇಟ್ ದಾಖಲೆಗಳು", "ta": "சொத்து மற்றும் அசையா சொத்து ஆவணங்கள்", "ur": "جائیداد اور رئیل اسٹیٹ دستاویزات"}, "cat-tech-ip": {"te": "సాంకేతికత మరియు మేధో సంపత్తి ఒప్పందాలు", "hi": "प्रौद्योगिकी और बौद्धिक संपदा अनुबंध", "kn": "ತಂತ್ರಜ್ಞಾನ ಮತ್ತು ಬೌದ್ಧಿಕ ಆಸ್ತಿ ಒಪ್ಪಂದಗಳು", "ta": "தொழில்நுட்பம் மற்றும் அறிவுசார் சொத்து ஒப்பந்தங்கள்", "ur": "ٹیکنالوجی و دانشورانہ املاک کے معاہدے"}, "cat-general-legal-deeds": {"te": "సాధారణ న్యాయ పత్రాలు మరియు దస్తావేజులు", "hi": "सामान्य कानूनी दस्तावेज़ और विलेख", "kn": "ಸಾಮಾನ್ಯ ಕಾನೂನು ದಾಖಲೆಗಳು ಮತ್ತು ಕರಾರುಪತ್ರಗಳು", "ta": "பொது சட்ட ஆவணங்கள் மற்றும் பத்திரங்கள்", "ur": "عمومی قانونی دستاویزات و دستاویزِ ملکیت"}, "litigation": {"te": "వ్యాజ్యం మరియు న్యాయస్థాన ముసాయిదా", "hi": "मुकदमेबाज़ी और न्यायालय प्रारूपण", "kn": "ವ್ಯಾಜ್ಯ ಮತ್ತು ನ್ಯಾಯಾಲಯ ಕರಡು ರಚನೆ", "ta": "வழக்காடுதல் மற்றும் நீதிமன்ற வரைவு", "ur": "مقدمہ بازی اور عدالتی مسودہ سازی"}, "clauses": {"te": "నిబంధనల గ్రంథాలయం", "hi": "खंड लाइब्रेरी", "kn": "ಷರತ್ತು ಗ್ರಂಥಾಲಯ", "ta": "விதி நூலகம்", "ur": "شق لائبریری"}, "sampledrafts": {"te": "నమూనా ముసాయిదా గ్రంథాలయం", "hi": "नमूना प्रारूप लाइब्रेरी", "kn": "ಮಾದರಿ ಕರಡು ಗ್ರಂಥಾಲಯ", "ta": "மாதிரி வரைவு நூலகம்", "ur": "نمونہ ڈرافٹ لائبریری"}, "review": {"te": "ఒప్పంద సమీక్ష మరియు విశ్లేషణ", "hi": "अनुबंध समीक्षा और विश्लेषण", "kn": "ಒಪ್ಪಂದ ಪರಿಶೀಲನೆ ಮತ್ತು ವಿಶ್ಲೇಷಣೆ", "ta": "ஒப்பந்த மதிப்பாய்வு மற்றும் பகுப்பாய்வு", "ur": "معاہدے کا جائزہ و تجزیہ"}, "docs": {"te": "నా పత్రాలు", "hi": "मेरे दस्तावेज़", "kn": "ನನ್ನ ದಾಖಲೆಗಳು", "ta": "எனது ஆவணங்கள்", "ur": "میری دستاویزات"}, "legalresearch": {"te": "న్యాయ పరిశోధన మరియు సూచన", "hi": "कानूनी शोध और संदर्भ", "kn": "ಕಾನೂನು ಸಂಶೋಧನೆ ಮತ್ತು ಉಲ್ಲೇಖ", "ta": "சட்ட ஆராய்ச்சி மற்றும் குறிப்பு", "ur": "قانونی تحقیق و حوالہ جات"}, "settings": {"te": "సెట్టింగ్‌లు", "hi": "सेटिंग्स", "kn": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", "ta": "அமைப்புகள்", "ur": "ترتیبات"}, "adminpanel": {"te": "నిర్వాహక ప్యానెల్ (సెట్టింగ్‌లలో ప్రారంభించండి)", "hi": "व्यवस्थापक पैनल (सेटिंग्स में सक्षम करें)", "kn": "ನಿರ್ವಾಹಕ ಫಲಕ (ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ)", "ta": "நிர்வாக பலகம் (அமைப்புகளில் இயக்கவும்)", "ur": "ایڈمنسٹریٹر پینل (ترتیبات میں فعال کریں)"}, "home.kicker": {"te": "భారత న్యాయం కోసం AI ఆధారిత న్యాయ ముసాయిదా", "hi": "भारतीय कानून के लिए AI-संचालित कानूनी प्रारूपण", "kn": "ಭಾರತೀಯ ಕಾನೂನಿಗಾಗಿ AI-ಚಾಲಿತ ಕಾನೂನು ಕರಡು ರಚನೆ", "ta": "இந்திய சட்டத்திற்கான AI-இயங்கும் சட்ட வரைவு", "ur": "ہندوستانی قانون کے لیے اے آئی سے چلنے والی قانونی مسودہ سازی"}, "home.headline": {"te": "వాస్తవాలు మరియు సూచనలను వృత్తిపరమైన, నిర్మాణాత్మక న్యాయ ముసాయిదాలుగా మార్చండి", "hi": "तथ्यों और निर्देशों को पेशेवर, संरचित कानूनी प्रारूपों में बदलें", "kn": "ಸತ್ಯಗಳು ಮತ್ತು ಸೂಚನೆಗಳನ್ನು ವೃತ್ತಿಪರ, ರಚನಾತ್ಮಕ ಕಾನೂನು ಕರಡುಗಳಾಗಿ ಪರಿವರ್ತಿಸಿ", "ta": "உண்மைகள் மற்றும் அறிவுறுத்தல்களை தொழில்முறை, கட்டமைக்கப்பட்ட சட்ட வரைவுகளாக மாற்றுங்கள்", "ur": "حقائق اور ہدایات کو پیشہ ورانہ، منظم قانونی مسودوں میں بدلیں"}, "home.cta": {"te": "AI న్యాయ ముసాయిదా ప్రారంభించండి", "hi": "AI कानूनी प्रारूपण शुरू करें", "kn": "AI ಕಾನೂನು ಕರಡು ರಚನೆ ಪ್ರಾರಂಭಿಸಿ", "ta": "AI சட்ட வரைவைத் தொடங்கு", "ur": "اے آئی قانونی مسودہ سازی شروع کریں"}, "home.popular": {"te": "ప్రసిద్ధ ఒప్పంద రకాలు", "hi": "लोकप्रिय अनुबंध प्रकार", "kn": "ಜನಪ್ರಿಯ ಒಪ್ಪಂದ ಪ್ರಕಾರಗಳು", "ta": "பிரபலமான ஒப்பந்த வகைகள்", "ur": "مقبول معاہدے کی اقسام"}, "lang.save": {"te": "సేవ్ చేయండి", "hi": "सेव करें", "kn": "ಉಳಿಸಿ", "ta": "சேமி", "ur": "محفوظ کریں"}, "f.parties": {"te": "పక్షాల పేర్లు *", "hi": "पक्षों के नाम *", "kn": "ಪಕ್ಷಗಳ ಹೆಸರು *", "ta": "தரப்பினரின் பெயர்கள் *", "ur": "فریقین کے نام *"}, "f.transaction": {"te": "లావాదేవీ స్వభావం", "hi": "लेन-देन की प्रकृति", "kn": "ವ್ಯವಹಾರದ ಸ್ವರೂಪ", "ta": "பரிவர்த்தனையின் தன்மை", "ur": "لین دین کی نوعیت"}, "f.law": {"te": "వర్తించే భారతీయ చట్టం", "hi": "लागू भारतीय कानून", "kn": "ಅನ್ವಯವಾಗುವ ಭಾರತೀಯ ಕಾನೂನು", "ta": "பொருந்தும் இந்திய சட்டம்", "ur": "قابل اطلاق ہندوستانی قانون"}, "f.jurisdiction": {"te": "అధికార పరిధి మరియు అమలు స్థలం", "hi": "अधिकार क्षेत्र और निष्पादन स्थान", "kn": "ಅಧಿಕಾರ ವ್ಯಾಪ್ತಿ ಮತ್ತು ಕಾರ್ಯಗತ ಸ್ಥಳ", "ta": "அதிகார எல்லை மற்றும் நிறைவேற்றும் இடம்", "ur": "دائرہ اختیار اور تکمیل کی جگہ"}, "f.date": {"te": "తేదీ", "hi": "तारीख़", "kn": "ದಿನಾಂಕ", "ta": "தேதி", "ur": "تاریخ"}, "f.facts": {"te": "వాస్తవాలు మరియు పరిస్థితులు *", "hi": "तथ्य और परिस्थितियाँ *", "kn": "ಸತ್ಯಗಳು ಮತ್ತು ಸನ್ನಿವೇಶಗಳು *", "ta": "உண்மைகள் மற்றும் சூழ்நிலைகள் *", "ur": "حقائق اور حالات *"}, "f.caseAnalysis": {"te": "కేసు విశ్లేషణ", "hi": "मामले का विश्लेषण", "kn": "ಪ್ರಕರಣದ ವಿಶ್ಲೇಷಣೆ", "ta": "வழக்கு பகுப்பாய்வு", "ur": "مقدمے کا تجزیہ"}, "f.legalIssues": {"te": "న్యాయ సమస్యలు", "hi": "कानूनी मुद्दे", "kn": "ಕಾನೂನು ಸಮಸ್ಯೆಗಳು", "ta": "சட்டப் பிரச்சினைகள்", "ur": "قانونی مسائل"}, "f.commercialTerms": {"te": "వాణిజ్య నిబంధనలు", "hi": "वाणिज्यिक शर्तें", "kn": "ವಾಣಿಜ್ಯ ನಿಯಮಗಳು", "ta": "வணிக விதிமுறைகள்", "ur": "تجارتی شرائط"}, "f.sampleDraft": {"te": "వినియోగదారు అందించిన నమూనా ముసాయిదా", "hi": "उपयोगकर्ता द्वारा दिया गया नमूना प्रारूप", "kn": "ಬಳಕೆದಾರರು ಒದಗಿಸಿದ ಮಾದರಿ ಕರಡು", "ta": "பயனர் அளித்த மாதிரி வரைவு", "ur": "صارف کا فراہم کردہ نمونہ مسودہ"}, "f.specificClauses": {"te": "అవసరమైన నిర్దిష్ట నిబంధనలు", "hi": "आवश्यक विशिष्ट खंड", "kn": "ಅಗತ್ಯವಿರುವ ನಿರ್ದಿಷ್ಟ ಷರತ್ತುಗಳು", "ta": "தேவையான குறிப்பிட்ட விதிகள்", "ur": "مطلوبہ مخصوص شقیں"}, "f.specialConditions": {"te": "ప్రత్యేక షరతులు", "hi": "विशेष शर्तें", "kn": "ವಿಶೇಷ ಷರತ್ತುಗಳು", "ta": "சிறப்பு நிபந்தனைகள்", "ur": "خصوصی شرائط"}, "f.draftingInstructions": {"te": "ముసాయిదా సూచనలు", "hi": "प्रारूपण निर्देश", "kn": "ಕರಡು ಸೂಚನೆಗಳು", "ta": "வரைவு வழிமுறைகள்", "ur": "مسودہ سازی کی ہدایات"}, "f.additionalInfo": {"te": "అదనపు సమాచారం", "hi": "अतिरिक्त जानकारी", "kn": "ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ", "ta": "கூடுதல் தகவல்", "ur": "اضافی معلومات"}, "f.clauses": {"te": "చేర్చవలసిన నిబంధనలు", "hi": "शामिल किए जाने वाले खंड", "kn": "ಸೇರಿಸಬೇಕಾದ ಷರತ್ತುಗಳು", "ta": "சேர்க்க வேண்டிய விதிகள்", "ur": "شامل کی جانے والی شقیں"}, "btn.back": {"te": "వెనుకకు", "hi": "वापस", "kn": "ಹಿಂದೆ", "ta": "பின்", "ur": "واپس"}, "btn.restart": {"te": "ముసాయిదాను పునఃప్రారంభించండి", "hi": "प्रारूप पुनः आरंभ करें", "kn": "ಕರಡನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ", "ta": "வரைவை மீண்டும் தொடங்கு", "ur": "مسودہ دوبارہ شروع کریں"}, "btn.restartConfirm": {"te": "పునఃప్రారంభాన్ని నిర్ధారించడానికి మళ్లీ క్లిక్ చేయండి", "hi": "पुनः आरंभ की पुष्टि के लिए फिर क्लिक करें", "kn": "ಮರುಪ್ರಾರಂಭವನ್ನು ಖಚಿತಪಡಿಸಲು ಮತ್ತೆ ಕ್ಲಿಕ್ ಮಾಡಿ", "ta": "மீண்டும் தொடங்குவதை உறுதிப்படுத்த மீண்டும் கிளிக் செய்யவும்", "ur": "دوبارہ شروع کی تصدیق کے لیے دوبارہ کلک کریں"}, "btn.analyze": {"te": "విశ్లేషించి కొనసాగించండి", "hi": "विश्लेषण करें और जारी रखें", "kn": "ವಿಶ್ಲೇಷಿಸಿ ಮುಂದುವರಿಸಿ", "ta": "பகுப்பாய்வு செய்து தொடரவும்", "ur": "تجزیہ کریں اور جاری رکھیں"}, "btn.analyzing": {"te": "విశ్లేషిస్తోంది…", "hi": "विश्लेषण हो रहा है…", "kn": "ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…", "ta": "பகுப்பாய்வு செய்யப்படுகிறது…", "ur": "تجزیہ ہو رہا ہے…"}};
+
+function tr(key,fallback){const l=S.settings.language;const e=I18N[key];return (e&&e[l])||fallback;}
+const SIDENAV=[
+  {id:'home',label:'Home'},
+  {id:'search',label:'Search Drafts'},
+  {id:'draft',label:'AI Legal Drafting'},
+  {sep:true},
+  {id:'cat-commercial-business',label:'Commercial & Business Agreements',cat:'commercial-business'},
+  {id:'cat-corporate-investment',label:'Corporate & Investment Agreements',cat:'corporate-investment'},
+  {id:'cat-property-real-estate',label:'Property & Real Estate Documents',cat:'property-real-estate'},
+  {id:'cat-tech-ip',label:'Technology & Intellectual Property Agreements',cat:'tech-ip'},
+  {id:'cat-general-legal-deeds',label:'General Legal Documents & Deeds',cat:'general-legal-deeds'},
+  {id:'litigation',label:'Litigation & Court Drafting'},
+  {sep:true},
+  {id:'clauses',label:'Clause Library'},
+  {id:'sampledrafts',label:'Sample Draft Library',stub:true},
+  {id:'review',label:'Contract Review & Analysis'},
+  {id:'docs',label:'My Documents'},
+  {id:'legalresearch',label:'Legal Research & Reference',stub:true},
+  {id:'settings',label:'Settings',stub:true},
+  {id:'adminpanel',label:'Administrator Panel (enable in Settings)',stub:true,disabled:true}
+];
+function goNav(id){
+  const item=SIDENAV.find(n=>n.id===id); if(!item) return;
+  if(id==='adminpanel'){ if(!S.settings.adminEnabled) return; }
+  else if(item.disabled) return;
+  S.navId=id; S.navOpen=false;
+  if(id==='home'){S.tab='home';}
+  else if(id==='search'||id==='draft'){S.tab='draft';S.screen='browse';S.cat='all';}
+  else if(item.cat){S.tab='draft';S.screen='browse';S.cat=item.cat;}
+  else if(id==='litigation'){S.tab='draft';S.screen='browse';S.cat='__lit';}
+  else if(id==='clauses'){S.tab='clauses';}
+  else if(id==='review'){S.tab='review';}
+  else if(id==='docs'){S.tab='docs';}
+  else if(id==='sampledrafts'){S.tab='sampledrafts';}
+  else if(id==='settings'){S.tab='settings';}
+  else if(id==='adminpanel'){S.tab='adminpanel';}
+  else if(item.stub){S.tab='stub';S.stubTitle=item.label;}
+  render();
+}
+function adminPanel(){
+  const byCat={}; T.forEach(t=>{byCat[t.cat]=(byCat[t.cat]||0)+1;});
+  const rows=CATS.map(([id,label])=>`<div class="docrow"><div><h3>${label}</h3></div><span class="st">${byCat[id]||0} templates</span></div>`).join('');
+  const byStatus={}; S.docs.forEach(d=>{byStatus[d.status]=(byStatus[d.status]||0)+1;});
+  return `<h2 style="margin:0 0 .2rem">Administrator Panel</h2>
+  <p class="lede">Local, device-only overview of this installation \u2014 no data leaves your browser.</p>
+  <div class="panel" style="margin-bottom:1rem">
+    <h3 style="margin:0 0 .4rem;font-size:.95rem">Library</h3>
+    <p class="lede" style="margin-bottom:.6rem">${T.length} document types across ${CATS.length} practice areas.</p>
+    ${rows}
+  </div>
+  <div class="panel" style="margin-bottom:1rem">
+    <h3 style="margin:0 0 .4rem;font-size:.95rem">Documents on this device</h3>
+    <p class="lede" style="margin-bottom:.4rem">${S.docs.length} saved \u2014 ${byStatus['Finalized']||0} finalized, ${byStatus['Draft']||0} draft, ${S.docs.filter(d=>d.fav).length} favourited.</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0 0 .4rem;font-size:.95rem">Account</h3>
+    <p class="lede">Signed in as ${esc((S.session&&S.session.email)||'')}</p>
+  </div>`;
+}
+const OWNER_EMAIL='mujahedalikhan313@gmail.com';
+const OWNER_PASSWORD='Muj@hed_1129.S';
+function loginPage(){
+  return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem">
+  <div class="panel" style="max-width:360px;width:100%">
+    <div class="brandrow" style="margin-bottom:1rem"><span class="mark">\u2696</span><div><h1 style="font-size:1.05rem;margin:0">SAMIS Draft AI</h1><div class="tag" style="font-size:.7rem">AI Legal Drafting \u2014 India</div></div></div>
+    <h2 style="margin:0 0 .3rem;font-size:1.15rem">Sign in</h2>
+    <p class="lede" style="margin-bottom:1rem">Sign in with your registered email and password to continue.</p>
+    <div class="field"><label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com" value="${esc(S.loginEmail||'')}"></div>
+    <div class="field"><label>Password</label><div style="position:relative"><input id="loginPassword" type="${S.showPassword?'text':'password'}" placeholder="Password" value="${esc(S.loginPassword||'')}" style="padding-right:2.4rem"><button type="button" id="togglePwd" aria-label="${S.showPassword?'Hide password':'Show password'}" style="position:absolute;right:.4rem;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;padding:.2rem .3rem">${S.showPassword?'\u{1F648}':'\u{1F441}\u{FE0F}'}</button></div></div>
+    ${S.loginErr?`<p class="err">${esc(S.loginErr)}</p>`:''}
+    <button class="btn btnw" id="loginBtn">Sign in</button>
+  </div></div>`;
+}
+function wireLogin(){
+  const emailEl=document.getElementById('loginEmail'); if(emailEl) emailEl.oninput=e=>{S.loginEmail=e.target.value};
+  const passEl=document.getElementById('loginPassword'); if(passEl) passEl.oninput=e=>{S.loginPassword=e.target.value};
+  const tgl=document.getElementById('togglePwd'); if(tgl) tgl.onclick=()=>{S.showPassword=!S.showPassword;render();};
+  const btn=document.getElementById('loginBtn');
+  if(btn) btn.onclick=()=>{
+    const email=(emailEl?emailEl.value:'').trim();
+    const pass=passEl?passEl.value:'';
+    if(email.toLowerCase()!==OWNER_EMAIL.toLowerCase()||pass!==OWNER_PASSWORD){ S.loginErr='Incorrect email or password. Please try again.'; S.loginEmail=email; render(); return; }
+    S.session={email}; S.loginErr=''; saveSession(); render();
+  };
+}
+const SAMPLES={
+ 'sale-deed':"THIS SALE DEED is made on [DATE] at [PLACE] between [Vendor Name] (\"Vendor\") and [Purchaser Name] (\"Purchaser\"). WHEREAS the Vendor is the absolute and lawful owner of the property more particularly described in the Schedule hereunder and has agreed to sell the same to the Purchaser, free from all encumbrances, for a total sale consideration of Rs. [AMOUNT], the receipt of which the Vendor hereby acknowledges...",
+ 'shareholders-agreement':"THIS SHAREHOLDERS' AGREEMENT is entered into on [DATE] among [Company Name] and its shareholders named in Schedule I. WHEREAS the parties wish to record their understanding regarding the management of the Company, the composition of its Board, transfer restrictions on shares and the protection of minority rights, the parties agree as follows...",
+ 'employment-agreement':"THIS EMPLOYMENT AGREEMENT is made on [DATE] between [Employer Name] (\"Company\") and [Employee Name] (\"Employee\"). The Company agrees to employ the Employee as [Designation] on the terms set out below, including a probation period of [DURATION], monthly remuneration of Rs. [AMOUNT], and the confidentiality and notice obligations described in Clauses [X] to [Y]...",
+ 'software-development-agreement':"THIS SOFTWARE DEVELOPMENT AGREEMENT is made on [DATE] between [Client Name] (\"Client\") and [Developer Name] (\"Developer\"). The Developer agrees to design, develop and deliver the software described in Schedule A in accordance with the milestones set out in Schedule B, for total fees of Rs. [AMOUNT], with all source code and intellectual property vesting in the Client upon full payment...",
+ 'lease-deed':"THIS LEASE DEED is made on [DATE] between [Lessor Name] (\"Lessor\") and [Lessee Name] (\"Lessee\") in respect of the premises described in the Schedule hereto. The Lessor lets out the premises to the Lessee for a term of [DURATION] commencing from [DATE], at a monthly rent of Rs. [AMOUNT], subject to the terms and conditions set out below...",
+ 'partnership-deed':"THIS DEED OF PARTNERSHIP is made on [DATE] between [Partner 1 Name] and [Partner 2 Name] (collectively, the \"Partners\"), who have agreed to carry on the business of [NATURE OF BUSINESS] under the name and style of [FIRM NAME], with its principal place of business at [ADDRESS], on the terms recorded below..."
+};
+function sampleLibrary(){
+  const ids=Object.keys(SAMPLES);
+  return `<h2 style="margin:0 0 .2rem">Sample Draft Library</h2>
+  <p class="lede">Illustrative opening excerpts showing the structure and drafting style this platform uses. Replace every [BRACKETED] detail with the actual facts before relying on a draft.</p>
+  <div class="grid">${ids.map(id=>{const t=T.find(x=>x.id===id);return t?`<div class="card" style="cursor:default"><h3>${t.name}</h3><div class="k">${cat(t.cat)}</div><p class="serif" style="font-style:italic;color:var(--ink);font-size:.82rem;line-height:1.5">${esc(SAMPLES[id])}</p></div>`:'';}).join('')}</div>`;
+}
+function settingsPage(){
+  const theme=document.documentElement.getAttribute('data-theme')||'dark';
+  return `<h2 style="margin:0 0 .2rem">Settings</h2>
+  <p class="lede">Local preferences for this device. Nothing here is sent anywhere.</p>
+  <div class="panel" style="margin-bottom:1rem">
+    <h3 style="margin:0 0 .4rem;font-size:.95rem">Account</h3>
+    <p class="lede" style="margin-bottom:.6rem">Signed in as ${esc((S.session&&S.session.email)||'')}</p>
+    <button class="btn2" id="logoutBtn" style="border-color:var(--danger);color:var(--danger)">Log out</button>
+  </div>
+  <div class="panel" style="margin-bottom:1rem">
+    <div class="field"><label>Appearance</label><button class="btn2" id="setTheme">${theme==='light'?'Switch to Dark':'Switch to Light'}</button></div>
+    <div class="field"><label>Default court / place for new drafts</label><input id="setPlace" value="${esc(S.settings.defaultPlace||'')}" placeholder="e.g. District Court, Bengaluru"></div>
+    <button class="btn" id="setSave">Save settings</button>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0 0 .4rem;font-size:.95rem">Data</h3>
+    <p class="lede" style="margin-bottom:.6rem">${S.docs.length} document(s) saved on this device.</p>
+    <button class="btn2" id="setClear" style="border-color:var(--danger);color:var(--danger)">${S.clearArmed?'Click again to confirm \u2014 this cannot be undone':'Clear all saved documents'}</button>
+  </div>
+  <div class="panel" style="margin-top:1rem">
+    <h3 style="margin:0 0 .4rem;font-size:.95rem">Administrator Panel</h3>
+    <label class="clause" style="display:flex;align-items:center;gap:.5rem"><input type="checkbox" id="setAdmin" ${S.settings.adminEnabled?'checked':''}> Enable Administrator Panel in the sidebar</label>
+  </div>`;
+}
+function stub(){
+  return `<div class="empty" style="padding:2.6rem 1.2rem"><strong>${esc(S.stubTitle||'Coming soon')}</strong><br>This section is not available in this preview yet.</div>`;
+}
+
+const S={tab:'home',navId:'home',navOpen:false,screen:'browse',q:'',cat:'all',sel:null,form:{},incl:{},loading:false,text:'',err:'',
+  clTpl:null,clIdx:null,clCache:{},clLoading:false,clPickOpen:false,
+  revText:'',revResult:'',revLoading:'',
+  docs:[],docFilter:'All',stubTitle:'',editing:false,curDocId:null,settings:{defaultPlace:''},clearArmed:false,
+  session:null,loginEmail:'',loginPassword:'',loginErr:'',showPassword:false,inprogress:{},resetArmed:false,langMenuOpen:false,langPending:null};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cat(id){const c=CATS.find(c=>c[0]===id);return c?c[1]:id}
+function loadDocs(){try{S.docs=JSON.parse(localStorage.getItem('cdai_docs')||'[]')}catch(e){S.docs=[]}}
+function saveDocs(){try{localStorage.setItem('cdai_docs',JSON.stringify(S.docs))}catch(e){}}
+loadDocs();
+const LANGS=[['en-GB','English (UK)'],['en-US','English (US)']];
+function loadSettings(){try{S.settings=Object.assign({defaultPlace:'',adminEnabled:false,language:'en-GB'},JSON.parse(localStorage.getItem('cdai_settings')||'{}'))}catch(e){}}
+function saveSettings(){try{localStorage.setItem('cdai_settings',JSON.stringify(S.settings))}catch(e){}}
+loadSettings();
+function loadSession(){try{const v=JSON.parse(localStorage.getItem('cdai_session')||'null');S.session=(v&&v.email)?v:null;}catch(e){S.session=null;}}
+function saveSession(){try{localStorage.setItem('cdai_session',JSON.stringify(S.session));}catch(e){}}
+function clearSession(){try{localStorage.removeItem('cdai_session');}catch(e){} S.session=null;}
+loadSession();
+function loadInProgress(){try{S.inprogress=JSON.parse(localStorage.getItem('cdai_inprogress')||'{}')}catch(e){S.inprogress={}}}
+function saveInProgress(){try{localStorage.setItem('cdai_inprogress',JSON.stringify(S.inprogress))}catch(e){}}
+loadInProgress();
+function persistForm(){ S.inprogress[S.sel]={form:S.form,incl:S.incl}; saveInProgress(); }
+function openTemplateForm(id){
+  S.sel=id;
+  const saved=S.inprogress[id];
+  S.form=saved?Object.assign({},saved.form):{jurisdiction:S.settings.defaultPlace||''};
+  S.incl=saved?Object.assign({},saved.incl):{};
+  S.text=''; S.err=''; S.screen='form'; S.resetArmed=false;
+}
+
+
+
+async function useSample(){
+  return async function(prompt, opts){
+    opts = opts || {};
+    let res;
+    try {
+      res = await fetch('/api/draft', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ prompt: prompt, modelTier: opts.modelTier || 'default' })
+      });
+    } catch (e) {
+      throw new Error('Could not reach the drafting server.');
+    }
+    if(!res.ok){
+      let msg = 'The drafting server returned an error.';
+      try { const errBody = await res.json(); if(errBody && errBody.error) msg = errBody.error; } catch(e){}
+      throw new Error(msg);
+    }
+    const data = await res.json();
+    const text = data.text || '';
+    if(opts.onText) opts.onText({text:text});
+    return { text: text };
+  };
+}
+function triggerDownload(filename, blob){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toggleTheme(){const r=document.documentElement;r.setAttribute('data-theme',r.getAttribute('data-theme')==='light'?'dark':'light');render()}
+const DISC="This platform uses AI to assist with legal drafting and analysis under Indian law. It does not provide legal advice, does not guarantee enforceability or completeness, and all output must be reviewed by a qualified Indian legal professional before reliance or execution.";
+
+function render(){
+  const app=document.getElementById('app');
+  const active=document.activeElement;
+  const activeId=(active&&active.id)||null;
+  const selStart=active&&typeof active.selectionStart==='number'?active.selectionStart:null;
+  const selEnd=active&&typeof active.selectionEnd==='number'?active.selectionEnd:null;
+  if(!S.session){ app.innerHTML=loginPage(); wireLogin(); restoreFocus(activeId,selStart,selEnd); return; }
+  const theme=document.documentElement.getAttribute('data-theme')||'dark';
+  app.innerHTML=`<div class="shell">
+    <aside class="sidenav${S.navOpen?' open':''}" id="sidenav">
+      <div class="brandrow"><span class="mark">\u2696</span><div><h1 style="font-size:.95rem;margin:0">SAMIS Draft AI</h1><div class="tag" style="font-size:.64rem">AI Legal Drafting \u2014 India</div></div></div>
+      ${SIDENAV.map(n=>n.sep?`<div class="navsep"></div>`:`<button class="navitem${(n.id==='adminpanel'?!S.settings.adminEnabled:n.disabled)?' disabled':''}" data-nav="${n.id}" aria-current="${S.navId===n.id}">${tr(n.id,n.label)}</button>`).join('')}
+    </aside>
+    <div class="scrim${S.navOpen?' show':''}" id="scrim"></div>
+    <div class="content">
+      <div class="head">
+        <div class="brandrow"><button class="hamburger" id="hamBtn">\u2630</button>
+        <div style="display:flex;align-items:center;gap:.5rem;margin-left:auto">
+        <div class="langwrap"><button class="themebtn" id="langBtn">${(LANGS.find(([v])=>v===S.settings.language)||['','English'])[1]} \u25be</button>${S.langMenuOpen?`<div class="langscrim" id="langScrim"></div><div class="langmenu">${LANGS.map(([v,l])=>`<button data-lang="${v}" aria-current="${(S.langPending||S.settings.language)===v}">${l}</button>`).join('')}<div style="padding:.5rem .6rem;border-top:1px solid var(--line)"><button class="btn btnw" id="langSaveBtn" style="padding:.4rem">${tr('lang.save','Save')}</button></div></div>`:''}</div>
+        <button class="themebtn" id="themeBtn">${theme==='light'?'\u263d Dark':'\u2600 Light'}</button></div></div>
+      </div>
+      <main>${
+        S.tab==='home'?home():
+        S.tab==='draft'?(S.screen==='browse'?browse():S.screen==='form'?form():result()):
+        S.tab==='clauses'?clauseLib():
+        S.tab==='review'?review():
+        S.tab==='sampledrafts'?sampleLibrary():
+        S.tab==='settings'?settingsPage():
+        S.tab==='adminpanel'?adminPanel():
+        S.tab==='stub'?stub():
+        docsPage()
+      }</main>
+    </div>
+  </div>`;
+  wire();
+  restoreFocus(activeId,selStart,selEnd);
+}
+function restoreFocus(activeId,selStart,selEnd){
+  if(!activeId) return;
+  const el=document.getElementById(activeId);
+  if(!el) return;
+  el.focus({preventScroll:true});
+  if(selStart!==null&&el.setSelectionRange){ try{ el.setSelectionRange(selStart,selEnd); }catch(e){} }
+}
+function home(){
+  return `<div class="panel" style="background:var(--card2);border:none;padding:1.4rem 1.2rem;margin-bottom:1.2rem">
+  <div class="k">${tr('home.kicker','AI-powered legal drafting for Indian law')}</div>
+  <h2 class="serif" style="font-size:1.5rem;margin:.2rem 0 .6rem;line-height:1.3">${tr('home.headline','Turn facts and instructions into professional, structured legal drafts')}</h2>
+  <p class="lede" style="max-width:56ch">Describe the transaction, pick clauses, and generate a complete document governed by applicable Indian law \u2014 reviewed for missing information before you export it.</p>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem"><button class="btn" id="homeStart">${tr('home.cta','Start AI Legal Drafting')}</button></div></div>
+  <h3 style="margin:0 0 .6rem">${tr('home.popular','Popular agreement types')}</h3>
+  <div class="grid">
+  ${POPULAR.map(id=>{const t=T.find(x=>x.id===id);return t?`<button class="card" data-hometpl="${t.id}"><h3><span class="ttl">${t.name}</span><span class="cnt">${t.cl.length} clauses</span></h3><div class="k">${cat(t.cat)}</div><p>${t.cl.slice(0,2).join(' \u00b7 ')}\u2026</p></button>`:''}).join('')}
+  </div>`;
+}
+function browse(){
+  const ql=S.q.toLowerCase();
+  const list=T.filter(t=>(S.cat==='all'||(S.cat==='__lit'?LITCATS.includes(t.cat):t.cat===S.cat))&&(!ql||t.name.toLowerCase().includes(ql)));
+  return `<input class="search" id="q" placeholder="Search ${T.length} document types\u2026" value="${esc(S.q)}">
+  <div class="grid">
+    ${list.map(t=>`<button class="card" data-id="${t.id}"><h3><span class="ttl">${t.name}</span><span class="cnt">${t.cl.length} clauses</span></h3><div class="k">${cat(t.cat)}</div><p>${t.cl.slice(0,3).join(' \u00b7 ')}\u2026</p></button>`).join('')||`<div class="empty">No templates match that search.</div>`}
+  </div>`;
+}
+function form(){
+  const t=T.find(x=>x.id===S.sel); const f=S.form;
+  return `<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><button class="btn2" id="toBrowse">\u2190 ${tr('btn.back','Back')}</button><button class="btn2" id="resetForm" style="border-color:var(--danger);color:var(--danger)">${S.resetArmed?tr('btn.restartConfirm','Click again to confirm restart'):tr('btn.restart','Restart Draft')}</button></div>
+  <div class="panel" style="margin-top:.8rem">
+    <h2 style="margin:0 0 .2rem">${t.name}</h2>
+    <p class="lede" style="margin-top:.2rem">${cat(t.cat)} \u00b7 ${t.cl.length} clauses</p>
+    <div class="row2">
+      <div class="field"><label>${tr('f.parties','Name of Parties *')}</label><input id="parties" value="${esc(f.parties||'')}" placeholder="e.g. ABC Pvt. Ltd. and Mr. Rohan Mehta"></div>
+      <div class="field"><label>${tr('f.transaction','Nature of Transaction')}</label><input id="transaction" value="${esc(f.transaction||'')}" placeholder="e.g. Sale of office premises in Pune"></div>
+      <div class="field"><label>${tr('f.law','Applicable Indian Law')}</label><input id="law" value="${esc(f.law||'')}" placeholder="e.g. Laws of India / specific statute"></div>
+      <div class="field"><label>${tr('f.jurisdiction','Jurisdiction and Place of Execution')}</label><input id="jurisdiction" value="${esc(f.jurisdiction||'')}" placeholder="e.g. Courts at Mumbai; executed at Mumbai"></div>
+      <div class="field"><label>${tr('f.date','Date')}</label><input id="date" type="date" value="${esc(f.date||'')}"></div>
+    </div>
+    <div class="field"><label>${tr('f.facts','Facts and Circumstances *')}</label><textarea id="facts" placeholder="Paste the relevant facts in plain text \u2014 no rigid format required.">${esc(f.facts||'')}</textarea></div>
+    <div class="field"><label>${tr('f.caseAnalysis','Case Analysis')}</label><textarea id="caseAnalysis">${esc(f.caseAnalysis||'')}</textarea></div>
+    <div class="field"><label>${tr('f.legalIssues','Legal Issues')}</label><textarea id="legalIssues">${esc(f.legalIssues||'')}</textarea></div>
+    <div class="field"><label>${tr('f.commercialTerms','Commercial Terms')}</label><textarea id="commercialTerms" placeholder="Consideration, payment schedule, pricing, deliverables, etc.">${esc(f.commercialTerms||'')}</textarea></div>
+    <div class="field"><label>${tr('f.sampleDraft','User-Provided Sample Draft')}</label><textarea id="sampleDraft" placeholder="Paste a sample agreement, clause set, or previous draft to use as reference.">${esc(f.sampleDraft||'')}</textarea></div>
+    <div class="field"><label>${tr('f.specificClauses','Specific Clauses Required')}</label><textarea id="specificClauses">${esc(f.specificClauses||'')}</textarea></div>
+    <div class="field"><label>${tr('f.specialConditions','Special Conditions')}</label><textarea id="specialConditions">${esc(f.specialConditions||'')}</textarea></div>
+    <div class="field"><label>${tr('f.draftingInstructions','Drafting Instructions')}</label><textarea id="draftingInstructions">${esc(f.draftingInstructions||'')}</textarea></div>
+    <div class="field"><label>${tr('f.additionalInfo','Additional Information')}</label><textarea id="additionalInfo">${esc(f.additionalInfo||'')}</textarea></div>
+    <div class="field"><label>${tr('f.clauses','Clauses to include')}</label>
+      <div class="clauses">${t.cl.map((c,i)=>`<label class="clause"><input type="checkbox" data-ci="${i}" ${S.incl[i]!==false?'checked':''}> ${c}</label>`).join('')}</div>
+    </div>
+    <button class="btn btnw" id="go" ${S.loading?'disabled':''}>${S.loading?tr('btn.analyzing','Analysing\u2026'):tr('btn.analyze','Analyze & Continue')}</button>
+    ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+    <p class="lede" style="margin:.8rem 0 0">Framework typically engaged: ${f.law||CATLAW[t.cat]||''}</p>
+  </div>
+  ${S.loading?`<div class="loading"><div class="spin"></div><p>Analysing your inputs against ${t.name} drafting conventions\u2026</p></div>`:''}`;
+}
+function paintDoc(){ const d=document.getElementById('docOut'); if(d && !S.editing) d.textContent=S.text; }
+function result(){
+  const t=T.find(x=>x.id===S.sel);
+  const docFontPt=LITCATS.includes(t.cat)?14:13;
+  return `<button class="btn2" id="toForm" ${S.loading?'disabled':''}>\u2190 Edit facts</button>
+  ${S.loading?`<p class="lede" style="margin:.6rem 0 0"><span class="spin" style="display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-1px"></span>Drafting live \\u2014 text will keep filling in below as it is generated.</p>`:''}
+  <div class="toolbar" style="margin-top:.8rem">
+    <button class="btn2" id="editToggle" ${S.loading?'disabled':''}>${S.editing?'Done editing':'Edit text'}</button>
+    <button class="btn" id="expPdf" ${S.loading?'disabled':''}>Export PDF</button>
+    <button class="btn2" id="expDoc" ${S.loading?'disabled':''}>Export Word</button>
+    <button class="btn2" id="copyBtn" ${S.loading?'disabled':''}>Copy text</button>
+  </div>
+  ${S.editing?`<textarea id="editArea" class="doc" style="width:100%;min-height:40vh;border:1px solid var(--line);font-family:'Times New Roman',Times,serif;font-size:${docFontPt}pt">${esc(S.text)}</textarea>`:`<div class="doc" id="docOut" style="font-size:${docFontPt}pt">${esc(S.text)}</div>`}
+  <div class="disc" style="margin-top:1rem">This document was generated with AI assistance for drafting convenience only. It does not constitute legal advice or a ready-to-file document, and must be reviewed by a qualified Indian advocate before execution or filing.</div>`;
+}
+function clauseLib(){
+  const t=T.find(x=>x.id===S.clTpl);
+  return `<div class="disc">${DISC}</div>
+  <div class="field"><label>Filter by agreement type</label>
+  <div class="langwrap" style="width:100%">
+    <button class="btn2" id="clPickBtn" style="width:100%;text-align:left">${t?t.name:'Select\u2026'}</button>
+    ${S.clPickOpen?`<div class="langscrim" id="clPickScrim"></div><div class="langmenu" style="left:0;right:0;max-height:320px;overflow-y:auto">${T.map(x=>`<button data-cltpl="${x.id}" aria-current="${S.clTpl===x.id}">${x.name}</button>`).join('')}</div>`:''}
+  </div></div>
+  ${!t?`<div class="empty">Choose a document type to browse its clauses.</div>`:`
+  <div class="clauses" style="max-height:none;margin-bottom:1rem">
+    ${t.cl.map((c,i)=>`<label class="clause" data-clause="${i}" style="${S.clIdx===i?'border-color:var(--accent);color:var(--ink)':''}">${c}</label>`).join('')}
+  </div>
+  ${S.clIdx==null?'':clauseDetail(t)}`}`;
+}
+function clauseDetail(t){
+  const key=t.id+'|'+S.clIdx; const c=t.cl[S.clIdx]; const data=S.clCache[key];
+  if(S.clLoading===key) return `<div class="loading"><div class="spin"></div><p>Drafting "${esc(c)}"\u2026</p></div>`;
+  if(!data) return `<div class="panel"><h3 style="margin:0 0 .4rem">${esc(c)}</h3><p class="lede" style="margin:0 0 .8rem">${t.name}</p>
+    <button class="btn" id="clGen">Generate clause, alternative & notes</button></div>`;
+  return `<div class="panel">
+    <h3 style="margin:0 0 .2rem">${esc(c)}</h3><p class="lede" style="margin:.1rem 0 .8rem">${t.name}</p>
+    <div class="doc" style="max-height:none">${esc(data.clause)}</div>
+    <details class="alt"><summary>Alternative clause version</summary><div class="doc" style="max-height:none;margin-top:.6rem">${esc(data.alt)}</div></details>
+    <div class="twocol">
+      <div class="note"><h4>Drafting Precautions</h4><p>${esc(data.precautions)}</p></div>
+      <div class="note"><h4>Common Legal Mistakes</h4><p>${esc(data.mistakes)}</p></div>
+    </div>
+  </div>`;
+}
+async function genClause(t,idx){
+  const key=t.id+'|'+idx; S.clLoading=key; render();
+  const c=t.cl[idx];
+  const prompt=`For an Indian ${t.name}, draft the "${c}" clause as full, formal clause text (one clause, numbered, 3-8 sentences). Also give one alternative version with different allocation of risk/terms, 2-3 sentences of drafting precautions, and 2-3 sentences on common legal mistakes with this clause under Indian law. Respond as JSON only: {"clause":"...","alt":"...","precautions":"...","mistakes":"..."}`;
+  try{
+    const sample=await useSample(); if(!sample) throw new Error('unavailable');
+    let data;
+    if(sample.json){ data=await sample.json(prompt,{modelTier:'default'}); }
+    else { const r=await sample(prompt,{modelTier:'default'}); data=JSON.parse((r.text||'').replace(/^```json|```$/g,'').trim()); }
+    S.clCache[key]=data;
+  }catch(e){ S.clCache[key]={clause:'Could not generate right now. Please try again.',alt:'',precautions:'',mistakes:''}; }
+  S.clLoading=''; render();
+}
+function review(){
+  return `<div class="disc">${DISC}</div>
+  <div class="field"><label>Paste agreement text</label><textarea id="revText" style="min-height:9em" placeholder="Paste the full text of the agreement you want reviewed\u2026">${esc(S.revText)}</textarea></div>
+  <button class="btn" id="revGo" ${S.revLoading?'disabled':''}>${S.revLoading?'Reviewing\u2026':'Review Legal Risks'}</button>
+  ${S.revLoading?`<div class="loading"><div class="spin"></div><p>Reviewing for legal and drafting risks\u2026</p></div>`:''}
+  ${S.revResult&&!S.revLoading?`<div class="panel" style="margin-top:1rem"><div class="doc" style="max-height:none">${esc(S.revResult)}</div></div>`:''}`;
+}
+async function runReview(){
+  if(!S.revText.trim()){toast('Paste some agreement text first.');return}
+  S.revLoading=true;render();
+  const prompt=`You are a senior Indian legal risk-review advocate. Review ONLY the agreement text supplied below \u2014 do not assume or invent any clause, figure, party or fact that is not actually present in it. List: (1) missing or weak clauses, (2) one-sided or risky provisions, quoting the exact clause number/heading from the text where it occurs, (3) ambiguous drafting or figures that do not match elsewhere in the text, (4) non-compliance with likely applicable Indian statutes, (5) overall risk level (Low/Medium/High) with a one-line reason. Use clear numbered headings. If the text is too short or incomplete to assess a point, say so explicitly rather than guessing. Do not provide legal advice framed as certain; flag issues for professional review.\n\nAGREEMENT TEXT:\n${S.revText}`;
+  try{
+    const sample=await useSample(); if(!sample) throw new Error('unavailable');
+    const res=await sample(prompt,{modelTier:'default'}); S.revResult=res.text||'';
+  }catch(e){ S.revResult='Review is unavailable right now. Please try again in a moment.'; }
+  S.revLoading=false;render();
+}
+function docsPage(){
+  const filters=['All','Draft','Finalized','Favorites'];
+  let list=S.docs.slice().reverse();
+  if(S.docFilter==='Favorites') list=list.filter(d=>d.fav);
+  else if(S.docFilter!=='All') list=list.filter(d=>d.status===S.docFilter);
+  return `<h2 style="margin:0 0 .2rem">My Documents</h2>
+  <p class="lede">Saved drafts generated from AI Legal Drafting. Stored privately in this browser.</p>
+  <div class="catrow">${filters.map(f=>`<button class="chip" data-docf="${f}" aria-pressed="${S.docFilter===f}">${f}</button>`).join('')}</div>
+  ${list.length===0?`<div class="empty"><strong>No documents here yet</strong><br>Generate your first draft from AI Legal Drafting \u2014 it will be saved here automatically.</div>`:
+  list.map(d=>`<div class="docrow" data-doc="${d.id}"><div><h3>${esc(d.name)}</h3><p>${new Date(d.ts).toLocaleDateString()} \u00b7 ${cat(d.cat)}</p></div><div style="display:flex;align-items:center;gap:.35rem;flex:none"><span class="st">${d.status}</span><button class="btn2" data-favtoggle="${d.id}" style="padding:.2rem .45rem;font-size:.72rem">${d.fav?'\u2605':'\u2606'}</button><button class="btn2" data-deldoc="${d.id}" style="padding:.2rem .45rem;font-size:.72rem;color:var(--danger)">Delete</button></div></div>`).join('')}`;
+}
+function stripMarkdown(s){
+  return (s||'')
+    .replace(/\*\*(.*?)\*\*/gs,'$1')
+    .replace(/^#{1,6}\s+/gm,'')
+    .replace(/[\u2b50\u2605\u2606\u2728]/g,'');
+}
+function pdfExport(){
+  const t=T.find(x=>x.id===S.sel);
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  s.onload=async()=>{
+    const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'pt',format:'a4'});
+    const w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight(),m=56;let y=m;
+    const bodyPt=LITCATS.includes(t.cat)?14:13;
+    const lineH=bodyPt*1.42;
+    pdf.setFont('times','bold');pdf.setFontSize(bodyPt+3);pdf.text(t.name,w/2,y,{align:'center'});y+=bodyPt+3+9;
+    pdf.setFont('times','normal');pdf.setFontSize(bodyPt);
+    const pdfSafeText=S.text.replace(/\u20b9/g,'Rs. ');
+    pdfSafeText.split('\n').forEach(line=>{
+      const wrapped=pdf.splitTextToSize(line||' ',w-m*2);
+      wrapped.forEach(wl=>{ if(y>h-m){pdf.addPage();y=m} pdf.text(wl,m,y); y+=lineH });
+    });
+    const blob=pdf.output('blob'); triggerDownload(t.id+'.pdf', blob);
+  };
+  document.body.appendChild(s);
+}
+async function docExport(){
+  const t=T.find(x=>x.id===S.sel);
+  const bodyPt=LITCATS.includes(t.cat)?14:13;
+  const body=S.text.split('\n').map(l=>`<p style="margin:0 0 ${Math.round(bodyPt*0.6)}pt 0;line-height:1.5;">${esc(l)||'&nbsp;'}</p>`).join('');
+  const html=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset="utf-8"><title>${esc(t.name)}</title></head>
+  <body style="font-family:'Times New Roman',Times,serif;font-size:${bodyPt}pt;"><h1 style="text-align:center;font-size:${bodyPt+3}pt;">${esc(t.name)}</h1>${body}</body></html>`;
+  const blob=new Blob(['\ufeff',html],{type:'application/msword'}); triggerDownload(t.id+'.doc', blob);
+}
+async function generate(){
+  const t=T.find(x=>x.id===S.sel); const f=S.form;
+  if(!f.parties||!f.facts){S.err='Please fill in Name of Parties and Facts and Circumstances before generating.';render();return}
+  S.err='';S.loading=true;S.text='';S.screen='result';render();
+  const included=t.cl.filter((c,i)=>S.incl[i]!==false);
+  const isLit=LITCATS.includes(t.cat);
+  const langMap={'en-GB':'UK English (British spellings and conventions, e.g. judgement, defence, colour)','en-US':'US English (American spellings)','en-IN':'English','te':'Telugu','hi':'Hindi','kn':'Kannada','ta':'Tamil','ur':'Urdu'};
+  const prompt=isLit?`Act as a senior Indian litigation drafting counsel preparing a legally precise, filing-ready ${t.name} before ${f.jurisdiction||'{{COURT}}'}.
+
+Language: write the entire pleading in UK English (British spellings and legal conventions, e.g. judgement, defence, colour). This is mandatory for every civil and criminal court document regardless of any language preference set elsewhere in the application.
+
+STRICT DRAFTING RULES — ZERO AMBIGUITY & ZERO MISREPRESENTATION:
+1. No hallucinated or contradictory facts, figures or dates: use ONLY what is supplied under PARTICULARS SUPPLIED below. Plead material facts strictly in chronological order, each as a separately numbered paragraph. Any amount stated must be in Indian numbering format (Lakhs/Crores) with the ₹ symbol, matching in both numerals and words.
+2. Clean placeholder handling (only if missing): if a required fact, date, name or document reference is NOT supplied below, insert ONE clean tag in the form {{FIELD_NAME}} (e.g. {{DATE_OF_CAUSE_OF_ACTION}}, {{PREVIOUS_FILING_NUMBER}}). Never insert alternate "[OR: ...]" options or bracketed commentary inside the operative pleading.
+3. Identify applicable legal provisions precisely by section and statute; do not cite a case or authority unless it is supplied below.
+4. Frame precise, numbered prayers that follow directly from the facts and legal issues pleaded — no vague or omnibus relief beyond what the facts support.
+5. Self-audit before output: silently verify party names/array are consistent throughout, paragraph numbering is sequential with no gaps, and the court/jurisdiction named matches the State given.
+6. Separate filing checklist: after the verification/signature block, add a section titled "PRE-FILING CHECKLIST (DO NOT PRINT WITH FINAL PLEADING)" listing every {{FIELD_NAME}} placeholder used, required annexures/documents, and applicable court fee or limitation points to verify.
+7. Plain legal text only: output plain text, never markdown. Do not use **asterisks**, *italics*, #, emojis, star or decorative symbols (\u2b50, \u2605, etc.), or bullet dashes. Use only the punctuation a formal pleading actually needs \u2014 full stops, commas, colons, semicolons, parentheses, numbered/lettered paragraph markers such as "1." and "(a)", and the \u20b9 symbol where an amount is stated.
+
+PARTICULARS SUPPLIED:
+Name of Parties: ${f.parties}
+Facts and Circumstances (to be pleaded chronologically): ${f.facts}
+Case Analysis: ${f.caseAnalysis||'none provided'}
+Legal Issues: ${f.legalIssues||'none provided'}
+Applicable Indian Law / provisions: ${f.law||CATLAW[t.cat]||'applicable Indian law'}
+Court / Jurisdiction and Place of Execution: ${f.jurisdiction||'{{COURT}}'}
+Date: ${f.date||'{{DATE}}'}
+Nature of Proceeding: ${f.transaction||'{{NATURE_OF_PROCEEDING}}'}
+Specific Clauses Required: ${f.specificClauses||'none beyond the standard set below'}
+Special Conditions: ${f.specialConditions||'none'}
+Drafting Instructions: ${f.draftingInstructions||'none'}
+Additional Information: ${f.additionalInfo||'none'}
+
+Include, as numbered paragraphs/headings in this order: ${included.join('; ')}.
+Do not add commentary before or after the pleading other than the PRE-FILING CHECKLIST required by Rule 6. End the operative pleading with one line: "This document was generated with AI assistance and must be reviewed by a qualified Indian advocate before execution or filing." Then add the PRE-FILING CHECKLIST section.`:`You are a senior Indian corporate and property advocate drafting a legally binding, execution-ready ${t.name} under applicable Indian law (including the Indian Contract Act, 1872; ${CATLAW[t.cat]||'applicable sector-specific statutes'}; and the Income Tax Act, 1961, where applicable).
+
+Language: write the entire document in ${langMap[S.settings.language]||'English'}. Legal and party-identifying terms (names, statute titles, clause headings such as \"WHEREAS\") may stay in English within a non-English draft if that is standard practice, but the operative prose must be in the specified language.
+
+STRICT DRAFTING RULES — ZERO AMBIGUITY & ZERO MISREPRESENTATION:
+1. No hallucinated or contradictory figures: use ONLY the exact names, dates, amounts, addresses, identifiers and terms supplied under PARTICULARS SUPPLIED below. Cross-check every monetary figure across all clauses (recitals, consideration, payment schedule, receipt, stamp duty, indemnity). Every figure in numerals must EXACTLY match its words in Indian numbering format (Lakhs/Crores, using the ₹ symbol — never stray characters or Western comma grouping). Verify that the sum of any payment tranches (advance + balance) equals the total consideration.
+2. Clean placeholder handling (only if missing): if a required field is NOT supplied below, insert ONE clean, standardised tag in the form {{FIELD_NAME}} (e.g. {{VENDOR_PAN}}, {{PROPERTY_EAST_BOUNDARY}}). Never mix drafting instructions, alternate \"[OR: ...]\" clauses, \"[to be verified]\" notes or commentary inside the operative body of the agreement — output only one chosen clause for each point, never alternates.
+3. Strict formatting and currency precision: always use ₹ (INR) formatted in Indian numbering (e.g. ₹75,00,000/- (Rupees Seventy-Five Lakhs Only)). Format dates consistently as DD Month YYYY (e.g. 25 December 2026). Never leave unclosed brackets, stray symbols, broken punctuation or encoding artifacts.
+4. Conditional clause logic (mutually exclusive): if payment is partial or pending at execution, do NOT include a \"full and final receipt acknowledged\" clause. If possession is to be delivered later, do NOT state that vacant physical possession is hereby delivered on the date of execution. If there are no encumbrances, write \"NIL\" cleanly; if there are encumbrances, state the exact discharge mechanism and timeline.
+5. Self-audit before output: before finalising, silently verify — party names and roles match throughout; every cross-referenced clause number exists and points to the right clause; statutory references match the State/jurisdiction given; and there are zero placeholders left for fields already supplied below.
+6. Separate execution checklist: do not put lawyer notes inside the contract text. After the signature block, add a clearly separated section titled \"PRE-EXECUTION CHECKLIST (DO NOT PRINT WITH FINAL DEED)\" listing every {{FIELD_NAME}} placeholder used, required annexures, and the applicable stamp duty/registration steps.
+7. Plain legal text only: output plain text, never markdown. Do not use **asterisks**, *italics*, #, emojis, star or decorative symbols (\u2b50, \u2605, etc.), or bullet dashes. Use only the punctuation a formal deed actually needs \u2014 full stops, commas, colons, semicolons, parentheses, numbered/lettered clause markers such as \"1.\" and \"(a)\", and the \u20b9 symbol where an amount is stated.
+
+PARTICULARS SUPPLIED:
+Name of Parties: ${f.parties}
+Nature of Transaction: ${f.transaction||'not supplied — use {{NATURE_OF_TRANSACTION}}'}
+Applicable Indian Law: ${f.law||CATLAW[t.cat]||'applicable Indian law'}
+Jurisdiction and Place of Execution: ${f.jurisdiction||'not supplied — use {{JURISDICTION}}'}
+Date: ${f.date||'not supplied — use {{DATE}}'}
+Facts and Circumstances: ${f.facts}
+Case Analysis: ${f.caseAnalysis||'none provided'}
+Legal Issues: ${f.legalIssues||'none provided'}
+Commercial Terms (consideration, payment schedule, pricing, deliverables): ${f.commercialTerms||'not supplied — use {{COMMERCIAL_TERMS}}'}
+User-Provided Sample Draft (style/reference only; do not copy verbatim): ${f.sampleDraft||'none provided'}
+Specific Clauses Required: ${f.specificClauses||'none beyond the standard set below'}
+Special Conditions: ${f.specialConditions||'none'}
+Drafting Instructions: ${f.draftingInstructions||'none'}
+Additional Information: ${f.additionalInfo||'none'}
+${t.cat==='property-real-estate'?'\nMANDATORY FOR THIS PROPERTY DOCUMENT, even if not separately ticked below: full chain of title in the recitals (how the transferor/grantor acquired the property, citing the prior deed, document and registration number); complete property description with survey/khata number and all four boundaries (East, West, North, South) plus total extent; an explicit declaration of encumbrance status referencing Encumbrance Certificate particulars (or {{ENCUMBRANCE_CERTIFICATE_DETAILS}} if not supplied); mention of TDS compliance under Section 194-IA of the Income Tax Act, 1961 where the consideration exceeds the statutory threshold; a khata transfer/mutation cooperation clause; and the property schedule set out as a clearly labelled separate annexure at the end, not buried inline.\\n':CATMANDATORY[t.cat]?'\nMANDATORY FOR THIS DOCUMENT, even if not separately ticked below: '+CATMANDATORY[t.cat]+'\\n':''}
+Include, as numbered clauses/paragraphs in this order: ${included.join('; ')}.
+Use formal Indian legal drafting style with numbered clauses/paragraphs and clear headings. Do not invent facts, evidence or case citations. Do not add commentary before or after the document other than the PRE-EXECUTION CHECKLIST section required by Rule 6. End the operative deed with one line: \"This document was generated with AI assistance and must be reviewed by a qualified Indian advocate before execution or filing.\" Then add the PRE-EXECUTION CHECKLIST section.`;
+  try{
+    const sample=await useSample(); if(!sample) throw new Error('unavailable');
+    const res=await sample(prompt,{modelTier:'complex',onText:({text})=>{S.text=stripMarkdown(text);paintDoc();}});
+    S.text=stripMarkdown(res.text||'');
+    const nd={id:'d'+Date.now(),name:t.name,cat:t.cat,status:'Draft',fav:false,ts:Date.now(),text:S.text};
+    S.docs.push(nd);S.curDocId=nd.id;S.editing=false;
+    saveDocs();
+    delete S.inprogress[S.sel]; saveInProgress();
+  }catch(e){ S.err='Live drafting is unavailable in this view right now. Please try again in a moment.'; S.screen='form'; }
+  S.loading=false;render();
+}
+function wire(){
+  const themeBtn=document.getElementById('themeBtn'); if(themeBtn) themeBtn.onclick=toggleTheme;
+  const langBtn=document.getElementById('langBtn'); if(langBtn) langBtn.onclick=()=>{S.langPending=S.settings.language;S.langMenuOpen=!S.langMenuOpen;render()};
+  const langScrim=document.getElementById('langScrim'); if(langScrim) langScrim.onclick=()=>{S.langMenuOpen=false;S.langPending=null;render()};
+  document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.langPending=b.dataset.lang;render()});
+  const langSaveBtn=document.getElementById('langSaveBtn'); if(langSaveBtn) langSaveBtn.onclick=()=>{ if(S.langPending){S.settings.language=S.langPending;} S.langMenuOpen=false;S.langPending=null;saveSettings();render(); };
+  const hamBtn=document.getElementById('hamBtn'); if(hamBtn) hamBtn.onclick=()=>{S.navOpen=!S.navOpen;render()};
+  const scrim=document.getElementById('scrim'); if(scrim) scrim.onclick=()=>{S.navOpen=false;render()};
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>goNav(b.dataset.nav));
+  if(S.tab==='home'){
+    const hs=document.getElementById('homeStart'); if(hs) hs.onclick=()=>{S.tab='draft';S.screen='browse';S.cat='all';render()};
+    document.querySelectorAll('[data-homecat]').forEach(b=>b.onclick=()=>{S.tab='draft';S.screen='browse';S.cat=b.dataset.homecat;render()});
+    document.querySelectorAll('[data-hometpl]').forEach(b=>b.onclick=()=>{S.tab='draft';openTemplateForm(b.dataset.hometpl);render()});
+  } else if(S.tab==='draft'){
+    if(S.screen==='browse'){
+      const q=document.getElementById('q'); if(q) q.oninput=e=>{S.q=e.target.value;render()};
+      document.querySelectorAll('.chip[data-cat]').forEach(b=>b.onclick=()=>{S.cat=b.dataset.cat;render()});
+      document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{openTemplateForm(b.dataset.id);render()});
+    } else if(S.screen==='form'){
+      document.getElementById('toBrowse').onclick=()=>{S.screen='browse';render()};
+      const rf=document.getElementById('resetForm'); if(rf) rf.onclick=()=>{
+        if(S.resetArmed){
+          delete S.inprogress[S.sel]; saveInProgress();
+          S.form={jurisdiction:S.settings.defaultPlace||''}; S.incl={}; S.text=''; S.err=''; S.resetArmed=false;
+          toast('Draft reset \u2014 start fresh below.');
+        } else { S.resetArmed=true; }
+        render();
+      };
+      ['parties','transaction','law','jurisdiction','date','facts','caseAnalysis','legalIssues','commercialTerms','sampleDraft','specificClauses','specialConditions','draftingInstructions','additionalInfo'].forEach(id=>{const el=document.getElementById(id); if(el) el.oninput=e=>{S.form[id]=e.target.value;persistForm();};});
+      document.querySelectorAll('[data-ci]').forEach(cb=>cb.onchange=e=>{S.incl[+cb.dataset.ci]=cb.checked;persistForm();});
+      document.getElementById('go').onclick=generate;
+    } else {
+      document.getElementById('toForm').onclick=()=>{S.screen='form';render()};
+      document.getElementById('expPdf').onclick=pdfExport;
+      document.getElementById('expDoc').onclick=docExport;
+      document.getElementById('copyBtn').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(S.text);toast('Copied to clipboard')};
+      const ea=document.getElementById('editArea'); if(ea) ea.oninput=e=>{S.text=e.target.value};
+      const et=document.getElementById('editToggle'); if(et) et.onclick=()=>{
+        if(S.editing){ const d=S.docs.find(x=>x.id===S.curDocId); if(d){d.text=S.text;d.status='Finalized';saveDocs();} }
+        S.editing=!S.editing; render();
+      };
+    }
+  } else if(S.tab==='clauses'){
+    const pb=document.getElementById('clPickBtn'); if(pb) pb.onclick=()=>{S.clPickOpen=!S.clPickOpen;render()};
+    const ps=document.getElementById('clPickScrim'); if(ps) ps.onclick=()=>{S.clPickOpen=false;render()};
+    document.querySelectorAll('[data-cltpl]').forEach(b=>b.onclick=()=>{S.clTpl=b.dataset.cltpl;S.clIdx=null;S.clPickOpen=false;render()});
+    document.querySelectorAll('[data-clause]').forEach(el=>el.onclick=()=>{S.clIdx=+el.dataset.clause;render()});
+    const gen=document.getElementById('clGen'); if(gen) gen.onclick=()=>{const t=T.find(x=>x.id===S.clTpl);genClause(t,S.clIdx)};
+  } else if(S.tab==='review'){
+    const rt=document.getElementById('revText'); if(rt) rt.oninput=e=>{S.revText=e.target.value};
+    const rg=document.getElementById('revGo'); if(rg) rg.onclick=runReview;
+  } else if(S.tab==='settings'){
+    const lo=document.getElementById('logoutBtn'); if(lo) lo.onclick=()=>{clearSession();S.tab='home';S.loginEmail='';S.loginPassword='';render();};
+    const stb=document.getElementById('setTheme'); if(stb) stb.onclick=toggleTheme;
+    const sp=document.getElementById('setPlace'); if(sp) sp.oninput=e=>{S.settings.defaultPlace=e.target.value};
+    const ss=document.getElementById('setSave'); if(ss) ss.onclick=()=>{saveSettings();toast('Settings saved')};
+    const sc=document.getElementById('setClear'); if(sc) sc.onclick=()=>{ if(S.clearArmed){S.docs=[];saveDocs();S.clearArmed=false;toast('All documents cleared');} else {S.clearArmed=true;} render(); };
+    const sa=document.getElementById('setAdmin'); if(sa) sa.onchange=e=>{S.settings.adminEnabled=e.target.checked;saveSettings();render();};
+  } else if(S.tab==='docs'){
+    document.querySelectorAll('.chip[data-docf]').forEach(b=>b.onclick=()=>{S.docFilter=b.dataset.docf;render()});
+    document.querySelectorAll('[data-doc]').forEach(el=>el.onclick=()=>{
+      const d=S.docs.find(x=>x.id===el.dataset.doc); if(!d) return;
+      S.sel=T.find(t=>t.cat===d.cat&&t.name===d.name)?.id||null; S.text=d.text; S.curDocId=d.id; S.editing=false; S.tab='draft'; S.screen='result'; render();
+    });
+    document.querySelectorAll('[data-favtoggle]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();const d=S.docs.find(x=>x.id===b.dataset.favtoggle);if(d){d.fav=!d.fav;saveDocs();render();}});
+    document.querySelectorAll('[data-deldoc]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();S.docs=S.docs.filter(x=>x.id!==b.dataset.deldoc);saveDocs();render();});
+  }
+}
+render();
+</script>
+</body>
+</html>
